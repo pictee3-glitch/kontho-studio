@@ -176,6 +176,7 @@
 
     <div class="row" style="margin-top:12px">
       <button class="btn" id="saveKeys">💾 Key save করুন</button>
+      <button class="btn btn2" id="testKeys">🔍 Key পরীক্ষা করুন</button>
       <button class="btn btnDanger" id="wipeKeys">সব key মুছুন</button>
     </div>
     <div id="keyStatus" class="small" style="margin-top:8px"></div>
@@ -361,6 +362,27 @@ $("wipeKeys").onclick = () => {
   for (const e in KEY_IDS) localStorage.removeItem("kontho-key-"+e);
   loadKeys();
   setStatus("সব key মুছে ফেলা হয়েছে।", "");
+};
+$("testKeys").onclick = async () => {
+  const names = {gemini:"Gemini", fish:"Fish Clone", cartesia:"Cartesia", eleven:"ElevenLabs"};
+  const urls = {
+    gemini: k => ["https://generativelanguage.googleapis.com/v1beta/models", {"x-goog-api-key": k}],
+    fish: k => ["https://api.fish.audio/wallet/self/api-credit", {"Authorization": "Bearer " + k}],
+    cartesia: k => ["https://api.cartesia.ai/voices?limit=1", {"Authorization": "Bearer " + k, "Cartesia-Version": "2024-06-10"}],
+    eleven: k => ["https://api.elevenlabs.io/v1/user", {"xi-api-key": k}]
+  };
+  const lines = [];
+  for (const e in KEY_IDS){
+    const k = getKey(e);
+    if (!k){ lines.push(names[e] + ": key বসানো নেই"); continue; }
+    try {
+      const [url, headers] = urls[e](k);
+      const r = await fetch(url, {headers: headers});
+      lines.push(names[e] + ": " + (r.ok ? "✅ key ঠিক আছে" : "❌ key চলছে না (" + r.status + ")"));
+    } catch(err){ lines.push(names[e] + ": ❌ যোগাযোগ হয়নি"); }
+  }
+  $("keyStatus").textContent = lines.join(" • ");
+  setStatus(lines.join("\n"), "");
 };
 document.querySelectorAll("[data-show]").forEach(b => b.onclick = () => {
   const i = $(b.dataset.show);
