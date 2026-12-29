@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3d2e">
+<title>কণ্ঠ স্টুডিও AI</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="কণ্ঠ স্টুডিও">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,"Noto Sans Bengali","Hind Siliguri",sans-serif;background:#f4f7f5;color:#14201a}
+  header{background:linear-gradient(135deg,#0b3d2e,#116149);color:#fff;padding:18px 16px 14px;position:sticky;top:0;z-index:5}
+  header h1{margin:0;font-size:22px}
+  header p{margin:4px 0 0;font-size:13px;opacity:.9}
+  main{max-width:760px;margin:0 auto;padding:14px 12px 40px}
+  .card{background:#fff;border:1px solid #dfe8e2;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+  .card h2{margin:0 0 10px;font-size:16px}
+  .tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .tab{border:2px solid #cfddd4;background:#fff;border-radius:12px;padding:10px 4px;font-size:14px;font-weight:700;cursor:pointer;color:#33503f}
+  .tab small{display:block;font-weight:400;font-size:11px;margin-top:2px;color:#6b7f73}
+  .tab.on{border-color:#116149;background:#e8f4ee;color:#0b3d2e}
+  label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px;color:#33503f}
+  input[type=password],input[type=text],select,textarea{width:100%;border:1.5px solid #cfddd4;border-radius:10px;padding:11px;font-size:15px;font-family:inherit;background:#fbfdfc;color:#14201a}
+  textarea{min-height:170px;line-height:1.65;resize:vertical}
+  .row{display:flex;gap:8px;align-items:center}
+  .row>*{flex:1}
+  .btn{border:0;border-radius:12px;padding:13px 14px;font-size:15px;font-weight:800;cursor:pointer;background:#116149;color:#fff;width:100%}
+  .btn:disabled{opacity:.55}
+  .btn2{background:#e8f4ee;color:#0b3d2e;border:1.5px solid #b9d4c4}
+  .btnDanger{background:#fdecec;color:#9c1f1f;border:1.5px solid #f3c2c2}
+  .small{font-size:12px;color:#63766a;line-height:1.55}
+  .count{display:flex;justify-content:space-between;font-size:12px;color:#63766a;margin-top:5px}
+  .voices{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+  .voice{border:1.5px solid #cfddd4;background:#fff;border-radius:11px;padding:9px 8px;cursor:pointer;text-align:left;min-width:0}
+  .voice b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .voice span{display:block;font-size:11px;color:#63766a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .voice.on{border-color:#116149;background:#e8f4ee}
+  .hidden{display:none!important}
+  #progressWrap{height:10px;background:#e3ece6;border-radius:99px;overflow:hidden;margin-top:10px}
+  #progress{height:100%;width:0;background:#159a6c;transition:width .3s}
+  #status{margin-top:9px;font-size:13.5px;line-height:1.55;white-space:pre-wrap}
+  #status.err{color:#9c1f1f}
+  #status.ok{color:#0b6b45}
+  audio{width:100%;margin-top:10px}
+  .hist{border-top:1px solid #e6eee9;padding:9px 0;font-size:13px}
+  .hist b{font-size:13.5px}
+  a{color:#0b6b45}
+  input[type=range]{width:100%}
+  .keyrow{display:flex;gap:8px}
+  .keyrow input{flex:1}
+  .keyrow button{flex:0 0 auto;width:auto;padding:0 14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎙️ কণ্ঠ স্টুডিও AI</h1>
+  <p>Charon • Clone Voice • Cartesia — নিজে নিজে voice বানান, download করুন</p>
+</header>
+<main>
+
+  <section class="card">
+    <h2>১) কোন voice?</h2>
+    <div class="tabs">
+      <button class="tab on" data-engine="gemini">Gemini<small>Charon সহ ৩০ voice</small></button>
+      <button class="tab" data-engine="fish">Clone<small>Fish Audio</small></button>
+      <button class="tab" data-engine="cartesia">Cartesia<small>Kian / Arindam</small></button>
+    </div>
+
+    <div id="panel-gemini">
+      <label>আপনার কাজের voice (আগে) + সব voice</label>
+      <div class="voices" id="geminiVoices"></div>
+      <label>Model</label>
+      <select id="geminiModel">
+        <option value="gemini-3.8-flash-tts" selected>Gemini 3.8 Flash TTS (সেরা)</option>
+        <option value="gemini-3.8-flash-lite-tts">Gemini 3.8 Flash-Lite TTS (দ্রুত)</option>
+        <option value="gemini-2.5-flash-preview-tts">Gemini 2.5 Flash TTS</option>
+        <option value="gemini-2.5-pro-preview-tts">Gemini 2.5 Pro TTS</option>
+      </select>
+      <label>বলার ধরন (ঐচ্ছিক, খালি রাখলেও চলবে)</label>
+      <input type="text" id="geminiStyle" placeholder="যেমন: ধীরে, আবেগ দিয়ে, গল্পের মতো করে বলো">
+    </div>
+
+    <div id="panel-fish" class="hidden">
+      <label>Clone voice</label>
+      <div class="voices">
+        <button class="voice on" id="fishCloneBtn"><b>Clone Voice 1</b><span>আপনার তৈরি clone</span></button>
+      </div>
+      <label>Clone Voice ID (reference_id)</label>
+      <input type="text" id="fishRef" value="78f96a893dec454b8645b8bc9d8bbd4e">
+      <label>Model</label>
+      <select id="fishModel">
+        <option value="s3-pro-free" selected>s3-pro-free (free, ৩১ ডিসেম্বর পর্যন্ত)</option>
+        <option value="s2.1-pro-free">s2.1-pro-free (free)</option>
+        <option value="s3-pro">s3-pro (paid credit লাগবে)</option>
+      </select>
+      <p class="small">অন্য clone বানালে তার ID এখানে বসালেই হবে।</p>
+    </div>
+
+    <div id="panel-cartesia" class="hidden">
+      <label>Voice</label>
+      <div class="voices" id="cartesiaVoices"></div>
+      <label>Custom Voice ID (ঐচ্ছিক)</label>
+      <input type="text" id="cartesiaCustom" placeholder="খালি রাখলে উপরের voice চলবে">
+      <label>গতি: <span id="speedVal">0.90</span></label>
+      <input type="range" id="cartesiaSpeed" min="0.6" max="1.3" step="0.05" value="0.9">
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>২) লেখা দিন</h2>
+    <textarea id="text" placeholder="এখানে বাংলায় লেখা বসান… লম্বা লেখা হলেও app নিজে ভাগ করে voice বানাবে।"></textarea>
+    <div class="count"><span id="charCount">০ অক্ষর</span><span id="chunkInfo"></span></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn btn2" id="pasteBtn">📋 Paste</button>
+      <button class="btn btn2" id="clearBtn">মুছুন</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>৩) Voice বানান</h2>
+    <button class="btn" id="genBtn">▶️ Voice তৈরি করুন</button>
+    <div id="progressWrap" class="hidden"><div id="progress"></div></div>
+    <div id="status"></div>
+    <audio id="player" controls class="hidden"></audio>
+    <div class="row hidden" id="dlRow" style="margin-top:10px">
+      <button class="btn btn2" id="dlAudio">⬇️ Audio download</button>
+      <button class="btn btn2" id="dlSrt">⬇️ SRT subtitle</button>
+    </div>
+    <p class="small">SRT-তে ছোট ছোট লাইন থাকবে (প্রতি লাইন ৩০ অক্ষরের মধ্যে), সময় audio-র দৈর্ঘ্য অনুযায়ী ভাগ করা।</p>
+  </section>
+
+  <section class="card">
+    <h2>🔑 API Key (একবার বসালেই হবে)</h2>
+    <p class="small">Key শুধু <b>এই ফোনের browser-এই</b> থাকে, কোথাও পাঠানো হয় না — শুধু voice বানানোর সময় সরাসরি ওই company-র কাছে যায়। App-এর ভেতরে key বসানো নিরাপদ নয়, তাই এখানে একবার বসিয়ে রাখুন। কাউকে এই app key-সহ পাঠাবেন না।</p>
+
+    <label>Gemini API Key — <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">key নিন</a></label>
+    <div class="keyrow"><input type="password" id="key-gemini" placeholder="Gemini key বসান" autocomplete="off"><button class="btn btn2" data-show="key-gemini">দেখুন</button></div>
+
+    <label>Fish Audio API Key — <a href="https://fish.audio/app/api-keys" target="_blank" rel="noopener">key নিন</a></label>
+    <div class="keyrow"><input type="password" id="key-fish" placeholder="Fish Audio key বসান" autocomplete="off"><button class="btn btn2" data-show="key-fish">দেখুন</button></div>
+
+    <label>Cartesia API Key — <a href="https://play.cartesia.ai/keys" target="_blank" rel="noopener">key নিন</a></label>
+    <div class="keyrow"><input type="password" id="key-cartesia" placeholder="Cartesia key বসান" autocomplete="off"><button class="btn btn2" data-show="key-cartesia">দেখুন</button></div>
+
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="saveKeys">💾 Key save করুন</button>
+      <button class="btn btnDanger" id="wipeKeys">সব key মুছুন</button>
+    </div>
+    <div id="keyStatus" class="small" style="margin-top:8px"></div>
+  </section>
+
+  <section class="card">
+    <h2>🕘 আগের কাজ</h2>
+    <div id="history"><p class="small">এখনো কিছু বানানো হয়নি।</p></div>
+  </section>
+
+  <p class="small" style="text-align:center">ফোনে app-এর মতো রাখতে: browser-এর ⋮ menu → “Add to Home screen”</p>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const bn = n => String(n).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+
+/* ---------- voices ---------- */
+const GEMINI_PRESETS = [
+  ["Charon","ইতিহাস / গল্প"],["Iapetus","নূরের পথে"],["Algieba","প্রতিদিনের আমল"],
+  ["Gacrux","বাস্তবতার গল্প"],["Puck","সংখ্যার খেলা"],["Achird","PicTee / বিজ্ঞাপন"]
+];
+const GEMINI_ALL = ["Zephyr","Puck","Charon","Kore","Fenrir","Leda","Orus","Aoede","Callirrhoe","Autonoe","Enceladus","Iapetus","Umbriel","Algieba","Despina","Erinome","Algenib","Rasalgethi","Laomedeia","Achernar","Alnilam","Schedar","Gacrux","Pulcherrima","Achird","Zubenelgenubi","Vindemiatrix","Sadachbia","Sadaltager","Sulafat"];
+const CARTESIA_VOICES = [
+  ["Kian","বাংলা, ধীর গল্পের voice","314be1d2-3d14-468d-be40-08a1af7df49d"],
+  ["Arindam","বাংলা voice","cd983593-81f5-4b9d-abad-21791ee86363"]
+];
+
+let engine = "gemini";
+let geminiVoice = "Charon";
+let cartesiaVoice = CARTESIA_VOICES[0][2];
+let lastAudio = null;   // {blob, ext, text, voiceLabel}
+let sessionItems = [];
+
+function voiceBtn(name, sub, on, fn){
+  const b = document.createElement("button");
+  b.className = "voice" + (on ? " on" : "");
+  b.title = name;
+  b.innerHTML = "<b></b><span></span>";
+  b.querySelector("b").textContent = name;
+  b.querySelector("span").textContent = sub;
+  b.onclick = () => fn(b);
+  return b;
+}
+function buildGeminiVoices(){
+  const box = $("geminiVoices"); box.innerHTML = "";
+  const seen = new Set();
+  const add = (name, sub) => {
+    if (seen.has(name)) return; seen.add(name);
+    box.appendChild(voiceBtn(name, sub, name === geminiVoice, btn => {
+      geminiVoice = name;
+      box.querySelectorAll(".voice").forEach(v => v.classList.remove("on"));
+      btn.classList.add("on");
+    }));
+  };
+  GEMINI_PRESETS.forEach(([n,s]) => add(n,s));
+  GEMINI_ALL.forEach(n => add(n,"Gemini voice"));
+}
+function buildCartesiaVoices(){
+  const box = $("cartesiaVoices"); box.innerHTML = "";
+  CARTESIA_VOICES.forEach(([n,s,id]) => {
+    box.appendChild(voiceBtn(n, s, id === cartesiaVoice, btn => {
+      cartesiaVoice = id; $("cartesiaCustom").value = "";
+      box.querySelectorAll(".voice").forEach(v => v.classList.remove("on"));
+      btn.classList.add("on");
+    }));
+  });
+}
+buildGeminiVoices(); buildCartesiaVoices();
+
+/* ---------- tabs ---------- */
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
+  engine = t.dataset.engine;
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === t));
+  ["gemini","fish","cartesia"].forEach(e => $("panel-"+e).classList.toggle("hidden", e !== engine));
+  updateCount();
+});
+
+/* ---------- keys (this phone only) ---------- */
+const KEY_IDS = {gemini:"key-gemini", fish:"key-fish", cartesia:"key-cartesia"};
+function loadKeys(){
+  let saved = 0;
+  for (const e in KEY_IDS){
+    const v = localStorage.getItem("kontho-key-"+e) || "";
+    $(KEY_IDS[e]).value = v;
+    if (v) saved++;
+  }
+  $("keyStatus").textContent = saved ? ("✅ " + bn(saved) + "টা key এই ফোনে save আছে।") : "এখনো কোনো key save হয়নি।";
+}
+$("saveKeys").onclick = () => {
+  for (const e in KEY_IDS){
+    const v = $(KEY_IDS[e]).value.trim();
+    if (v) localStorage.setItem("kontho-key-"+e, v); else localStorage.removeItem("kontho-key-"+e);
+  }
+  loadKeys();
+  setStatus("✅ Key save হয়েছে — এখন থেকে আর বসাতে হবে না।", "ok");
+};
+$("wipeKeys").onclick = () => {
+  for (const e in KEY_IDS) localStorage.removeItem("kontho-key-"+e);
+  loadKeys();
+  setStatus("সব key মুছে ফেলা হয়েছে।", "");
+};
+document.querySelectorAll("[data-show]").forEach(b => b.onclick = () => {
+  const i = $(b.dataset.show);
+  i.type = i.type === "password" ? "text" : "password";
+  b.textContent = i.type === "password" ? "দেখুন" : "লুকান";
+});
+function getKey(e){
+  const v = ($(KEY_IDS[e]).value || "").trim() || localStorage.getItem("kontho-key-"+e) || "";
+  return v.trim();
+}
+loadKeys();
+
+/* ---------- text helpers ---------- */
+function chunkText(text, max){
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (!clean) return [];
+  const sentences = clean.match(/[^।.!?]+[।.!?]+|[^।.!?]+$/g) || [clean];
+  const chunks = []; let cur = "";
+  for (let s of sentences){
+    s = s.trim(); if (!s) continue;
+    while (s.length > max){
+      let cut = s.lastIndexOf(" ", max);
+      if (cut < max * 0.4) cut = max;
+      if (cur){ chunks.push(cur); cur = ""; }
+      chunks.push(s.slice(0, cut).trim());
+      s = s.slice(cut).trim();
+    }
+    if ((cur + " " + s).trim().length > max){ if (cur) chunks.push(cur); cur = s; }
+    else cur = (cur + " " + s).trim();
+  }
+  if (cur) chunks.push(cur);
+  return chunks;
+}
+function maxChunk(){ return engine === "gemini" ? 700 : 900; }
+function updateCount(){
+  const t = $("text").value;
+  $("charCount").textContent = bn(t.length) + " অক্ষর";
+  const n = chunkText(t, maxChunk()).length;
+  $("chunkInfo").textContent = n > 1 ? (bn(n) + " ভাগে তৈরি হবে") : "";
+}
+$("text").addEventListener("input", updateCount);
+$("clearBtn").onclick = () => { $("text").value = ""; updateCount(); $("text").focus(); };
+$("pasteBtn").onclick = async () => {
+  try { $("text").value = await navigator.clipboard.readText(); updateCount(); }
+  catch(e){ setStatus("Paste করা যায়নি — লেখার box-এ চেপে ধরে Paste করুন।", "err"); }
+};
+$("cartesiaSpeed").oninput = e => $("speedVal").textContent = Number(e.target.value).toFixed(2);
+updateCount();
+
+/* ---------- status / progress ---------- */
+function setStatus(msg, kind){
+  const s = $("status"); s.textContent = msg; s.className = kind || "";
+}
+function setProgress(done, total){
+  $("progressWrap").classList.toggle("hidden", !total);
+  $("progress").style.width = total ? Math.round(done/total*100) + "%" : "0";
+}
+function errText(status, body){
+  if (status === 401 || status === 403) return "Key ঠিক নেই বা অনুমতি নেই (" + status + ")। Key আবার বসিয়ে save করুন।";
+  if (status === 402) return "Credit শেষ (402)। Free model বেছে নিন বা credit কিনুন।";
+  if (status === 429) return "Limit শেষ / বেশি তাড়াতাড়ি হয়েছে (429)। একটু পরে আবার চেষ্টা করুন।";
+  return "সমস্যা হয়েছে (" + status + "): " + String(body || "").slice(0, 300);
+}
+
+/* ---------- engines ---------- */
+async function geminiChunk(key, text){
+  const style = $("geminiStyle").value.trim();
+  const full = style ? (style + ":\n" + text) : text;
+  const model = $("geminiModel").value;
+  const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
+    method: "POST",
+    headers: {"Content-Type":"application/json", "x-goog-api-key": key},
+    body: JSON.stringify({
+      contents: [{parts: [{text: full}]}],
+      generationConfig: {
+        responseModalities: ["AUDIO"],
+        speechConfig: {voiceConfig: {prebuiltVoiceConfig: {voiceName: geminiVoice}}}
+      }
+    })
+  });
+  if (!res.ok) throw new Error(errText(res.status, await res.text()));
+  const data = await res.json();
+  const part = data && data.candidates && data.candidates[0] && data.candidates[0].content &&
+               data.candidates[0].content.parts && data.candidates[0].content.parts[0];
+  const inline = part && (part.inlineData || part.inline_data);
+  if (!inline || !inline.data) throw new Error("Audio আসেনি। Model বদলে আবার চেষ্টা করুন।");
+  const mime = inline.mimeType || inline.mime_type || "";
+  const m = mime.match(/rate=(\d+)/);
+  return {pcm: Uint8Array.from(atob(inline.data), c => c.charCodeAt(0)), rate: m ? +m[1] : 24000};
+}
+function wavBlob(pcmParts, rate){
+  const total = pcmParts.reduce((a,p) => a + p.length, 0);
+  const buf = new ArrayBuffer(44 + total);
+  const v = new DataView(buf);
+  const wstr = (o,s) => { for (let i=0;i<s.length;i++) v.setUint8(o+i, s.charCodeAt(i)); };
+  wstr(0,"RIFF"); v.setUint32(4, 36+total, true); wstr(8,"WAVE"); wstr(12,"fmt ");
+  v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,rate,true); v.setUint32(28,rate*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true);
+  wstr(36,"data"); v.setUint32(40,total,true);
+  const out = new Uint8Array(buf); let off = 44;
+  pcmParts.forEach(p => { out.set(p, off); off += p.length; });
+  return new Blob([buf], {type:"audio/wav"});
+}
+async function fishChunk(key, text){
+  const model = $("fishModel").value;
+  const res = await fetch("https://api.fish.audio/v1/tts", {
+    method: "POST",
+    headers: {"Content-Type":"application/json", "Authorization":"Bearer " + key, "model": model},
+    body: JSON.stringify({text: text, reference_id: $("fishRef").value.trim(), format:"mp3", model: model})
+  });
+  if (!res.ok) throw new Error(errText(res.status, await res.text()));
+  return new Blob([await res.arrayBuffer()], {type:"audio/mpeg"});
+}
+async function cartesiaChunk(key, text){
+  const voiceId = $("cartesiaCustom").value.trim() || cartesiaVoice;
+  const speed = Number($("cartesiaSpeed").value);
+  const payload = {
+    model_id: "sonic-3", transcript: text,
+    voice: {mode:"id", id: voiceId},
+    output_format: {container:"mp3", bit_rate:128000, sample_rate:44100},
+    language: "bn"
+  };
+  if (speed !== 1) payload.generation_config = {speed: speed};
+  const res = await fetch("https://api.cartesia.ai/tts/bytes", {
+    method: "POST",
+    headers: {"Content-Type":"application/json", "Authorization":"Bearer " + key, "Cartesia-Version":"2024-06-10"},
+    body: JSON.stringify(payload)
+  });
+  if (!res.ok) throw new Error(errText(res.status, await res.text()));
+  return new Blob([await res.arrayBuffer()], {type:"audio/mpeg"});
+}
+
+/* ---------- generate ---------- */
+$("genBtn").onclick = async () => {
+  const text = $("text").value.trim();
+  if (!text){ setStatus("আগে লেখা বসান।", "err"); return; }
+  const key = getKey(engine);
+  if (!key){
+    setStatus("এই voice-এর API key বসানো হয়নি। নিচে 🔑 অংশে key বসিয়ে save করুন।", "err");
+    $(KEY_IDS[engine]).focus();
+    return;
+  }
+  const chunks = chunkText(text, maxChunk());
+  const btn = $("genBtn"); btn.disabled = true; btn.textContent = "⏳ তৈরি হচ্ছে…";
+  setStatus("মোট " + bn(chunks.length) + " ভাগে voice তৈরি হচ্ছে…", "");
+  setProgress(0, chunks.length);
+  try {
+    let blob, ext, voiceLabel;
+    if (engine === "gemini"){
+      const parts = []; let rate = 24000;
+      for (let i=0;i<chunks.length;i++){
+        const r = await geminiChunk(key, chunks[i]);
+        parts.push(r.pcm); rate = r.rate; setProgress(i+1, chunks.length);
+        setStatus(bn(i+1) + " / " + bn(chunks.length) + " ভাগ শেষ…", "");
+      }
+      blob = wavBlob(parts, rate); ext = "wav"; voiceLabel = "Gemini " + geminiVoice;
+    } else {
+      const blobs = [];
+      for (let i=0;i<chunks.length;i++){
+        blobs.push(engine === "fish" ? await fishChunk(key, chunks[i]) : await cartesiaChunk(key, chunks[i]));
+        setProgress(i+1, chunks.length);
+        setStatus(bn(i+1) + " / " + bn(chunks.length) + " ভাগ শেষ…", "");
+      }
+      blob = new Blob(blobs, {type:"audio/mpeg"}); ext = "mp3";
+      voiceLabel = engine === "fish" ? "Clone Voice" : "Cartesia";
+    }
+    lastAudio = {blob, ext, text, voiceLabel};
+    const url = URL.createObjectURL(blob);
+    const player = $("player");
+    player.src = url; player.classList.remove("hidden");
+    $("dlRow").classList.remove("hidden");
+    setStatus("✅ হয়ে গেছে! শুনুন, তারপর Audio / SRT download করুন।", "ok");
+    addHistory(voiceLabel, text, url, ext);
+    player.play().catch(()=>{});
+  } catch(e){
+    setStatus("❌ " + (e && e.message ? e.message : "ইন্টারনেট সমস্যা হতে পারে। আবার চেষ্টা করুন।"), "err");
+  } finally {
+    btn.disabled = false; btn.textContent = "▶️ Voice তৈরি করুন";
+    setTimeout(() => setProgress(0,0), 600);
+  }
+};
+
+/* ---------- download + SRT ---------- */
+function download(blob, name){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function stamp(){ const d=new Date(); return d.getFullYear()+""+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"-"+String(d.getHours()).padStart(2,"0")+String(d.getMinutes()).padStart(2,"0"); }
+$("dlAudio").onclick = () => { if (lastAudio) download(lastAudio.blob, "kontho-" + stamp() + "." + lastAudio.ext); };
+
+function srtLines(text){
+  const words = text.replace(/\s+/g," ").trim().split(" ");
+  const lines = []; let cur = "";
+  for (const w of words){
+    if ((cur + " " + w).trim().length > 30){ if (cur) lines.push(cur); cur = w; }
+    else cur = (cur + " " + w).trim();
+    if (/[।.!?]$/.test(w) && cur.length >= 14){ lines.push(cur); cur = ""; }
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+function srtTime(sec){
+  sec = Math.max(0, sec);
+  const h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), s = Math.floor(sec%60), ms = Math.round((sec%1)*1000);
+  return [h,m,s].map(n => String(n).padStart(2,"0")).join(":") + "," + String(ms).padStart(3,"0");
+}
+$("dlSrt").onclick = () => {
+  if (!lastAudio) return;
+  const dur = $("player").duration;
+  const total = (dur && isFinite(dur) && dur > 1) ? dur : Math.max(4, lastAudio.text.length / 13);
+  const lines = srtLines(lastAudio.text);
+  const weights = lines.map(l => Math.max(4, l.length));
+  const sum = weights.reduce((a,b)=>a+b,0);
+  let t = 0, out = "";
+  lines.forEach((l,i) => {
+    const d = total * weights[i] / sum;
+    out += (i+1) + "\n" + srtTime(t) + " --> " + srtTime(t+d) + "\n" + l + "\n\n";
+    t += d;
+  });
+  download(new Blob([out], {type:"text/plain;charset=utf-8"}), "kontho-" + stamp() + ".srt");
+};
+
+/* ---------- history ---------- */
+function addHistory(voiceLabel, text, url, ext){
+  sessionItems.unshift({voiceLabel, text, url, ext, when: new Date()});
+  const meta = JSON.parse(localStorage.getItem("kontho-history") || "[]");
+  meta.unshift({v: voiceLabel, t: text.slice(0,90), d: Date.now()});
+  localStorage.setItem("kontho-history", JSON.stringify(meta.slice(0,20)));
+  renderHistory();
+}
+function renderHistory(){
+  const box = $("history");
+  const meta = JSON.parse(localStorage.getItem("kontho-history") || "[]");
+  if (!meta.length){ box.innerHTML = '<p class="small">এখনো কিছু বানানো হয়নি।</p>'; return; }
+  box.innerHTML = "";
+  meta.forEach((m,i) => {
+    const div = document.createElement("div"); div.className = "hist";
+    const when = new Date(m.d).toLocaleString("bn-BD");
+    div.innerHTML = "<b></b> <span class='small'></span><br><span class='small'></span>";
+    div.querySelector("b").textContent = m.v;
+    div.querySelectorAll("span")[0].textContent = "• " + when;
+    div.querySelectorAll("span")[1].textContent = m.t + "…";
+    const live = sessionItems.find(s => s.text.startsWith(m.t.slice(0,40)));
+    if (live){
+      const b = document.createElement("button");
+      b.className = "btn btn2"; b.style.marginTop = "7px"; b.textContent = "▶️ আবার শুনুন / download";
+      b.onclick = () => { const p=$("player"); p.src=live.url; p.classList.remove("hidden"); p.play().catch(()=>{}); window.scrollTo({top:0,behavior:"smooth"}); };
+      div.appendChild(b);
+    }
+    box.appendChild(div);
+  });
+}
+renderHistory();
+</script>
+</body>
+</html>
