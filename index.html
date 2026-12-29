@@ -370,6 +370,10 @@ function lockKeys(locked){
   });
   $("saveKeys").classList.toggle("hidden", locked);
   $("editKeys").classList.toggle("hidden", !locked);
+  document.querySelectorAll("[data-show]").forEach(b => {
+    b.classList.toggle("hidden", locked);
+    if (locked){ $(b.dataset.show).type = "password"; b.textContent = "দেখুন"; }
+  });
 }
 $("saveKeys").onclick = () => { if (saveAllKeys(true)) lockKeys(true); };
 $("editKeys").onclick = () => {
