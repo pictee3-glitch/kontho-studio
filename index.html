@@ -11,48 +11,58 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="কণ্ঠ স্টুডিও">
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap');
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;font-family:system-ui,"Noto Sans Bengali","Hind Siliguri",sans-serif;background:#f4f7f5;color:#14201a}
-  header{background:linear-gradient(135deg,#0b3d2e,#116149);color:#fff;padding:18px 16px 14px;position:sticky;top:0;z-index:5}
-  header h1{margin:0;font-size:22px}
-  header p{margin:4px 0 0;font-size:13px;opacity:.9}
-  main{max-width:760px;margin:0 auto;padding:14px 12px 40px}
-  .card{background:#fff;border:1px solid #dfe8e2;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
-  .card h2{margin:0 0 10px;font-size:16px}
-  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .tab{border:2px solid #cfddd4;background:#fff;border-radius:12px;padding:10px 4px;font-size:14px;font-weight:700;cursor:pointer;color:#33503f}
-  .tab small{display:block;font-weight:400;font-size:11px;margin-top:2px;color:#6b7f73}
-  .tab.on{border-color:#116149;background:#e8f4ee;color:#0b3d2e}
-  label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px;color:#33503f}
-  input[type=password],input[type=text],select,textarea{width:100%;border:1.5px solid #cfddd4;border-radius:10px;padding:11px;font-size:15px;font-family:inherit;background:#fbfdfc;color:#14201a}
-  textarea{min-height:170px;line-height:1.65;resize:vertical}
-  .row{display:flex;gap:8px;align-items:center}
-  .row>*{flex:1}
-  .btn{border:0;border-radius:12px;padding:13px 14px;font-size:15px;font-weight:800;cursor:pointer;background:#116149;color:#fff;width:100%}
-  .btn:disabled{opacity:.55}
-  .btn2{background:#e8f4ee;color:#0b3d2e;border:1.5px solid #b9d4c4}
-  .btnDanger{background:#fdecec;color:#9c1f1f;border:1.5px solid #f3c2c2}
-  .small{font-size:12px;color:#63766a;line-height:1.55}
-  .count{display:flex;justify-content:space-between;font-size:12px;color:#63766a;margin-top:5px}
-  .voices{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
-  .voice{border:1.5px solid #cfddd4;background:#fff;border-radius:11px;padding:9px 8px;cursor:pointer;text-align:left;min-width:0}
-  .voice b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .voice span{display:block;font-size:11px;color:#63766a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-  .voice.on{border-color:#116149;background:#e8f4ee}
+  :root{--green:#0b3d2e;--green2:#116149;--mint:#e8f4ee;--gold:#d4a437;--ink:#14201a;--mut:#63766a;--line:#dfe8e2}
+  body{margin:0;font-family:"Hind Siliguri",system-ui,"Noto Sans Bengali",sans-serif;background:linear-gradient(180deg,#eef4f0,#f7faf8 240px);color:var(--ink)}
+  header{background:linear-gradient(135deg,#07271d,#0b3d2e 55%,#116149);color:#fff;padding:22px 16px 18px;position:sticky;top:0;z-index:5;box-shadow:0 4px 18px rgba(7,39,29,.28);border-bottom:3px solid var(--gold)}
+  header h1{margin:0;font-size:24px;letter-spacing:.2px}
+  header p{margin:5px 0 0;font-size:13px;opacity:.92}
+  main{max-width:760px;margin:0 auto;padding:16px 12px 44px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 6px 22px rgba(11,61,46,.07)}
+  .card h2{margin:0 0 12px;font-size:17px;color:var(--green);display:flex;align-items:center;gap:8px}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .tab{border:1.5px solid var(--line);background:#fbfdfc;border-radius:14px;padding:11px 6px;font-size:14.5px;font-weight:700;cursor:pointer;color:#33503f;font-family:inherit;transition:all .15s}
+  .tab small{display:block;font-weight:500;font-size:11px;margin-top:2px;color:var(--mut)}
+  .tab.on{border-color:var(--green2);background:linear-gradient(180deg,#eef7f1,var(--mint));color:var(--green);box-shadow:inset 0 0 0 1px var(--green2),0 4px 12px rgba(17,97,73,.14)}
+  label{display:block;font-size:13px;font-weight:600;margin:13px 0 6px;color:#33503f}
+  input[type=password],input[type=text],select,textarea{width:100%;border:1.5px solid #cfddd4;border-radius:12px;padding:12px;font-size:15px;font-family:inherit;background:#fbfdfc;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s}
+  input:focus,select:focus,textarea:focus{border-color:var(--green2);box-shadow:0 0 0 3px rgba(17,97,73,.15);background:#fff}
+  input[readonly]{background:#eef4ef;color:#5a6b5f}
+  textarea{min-height:175px;line-height:1.7;resize:vertical}
+  .row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+  .row>*{flex:1;min-width:130px}
+  .btn{border:0;border-radius:13px;padding:13px 14px;font-size:15px;font-weight:700;cursor:pointer;background:linear-gradient(180deg,#147a57,var(--green2));color:#fff;width:100%;font-family:inherit;box-shadow:0 5px 14px rgba(17,97,73,.25);transition:transform .1s,opacity .15s}
+  .btn:active{transform:scale(.985)}
+  .btn:disabled{opacity:.55;box-shadow:none}
+  .btn2{background:var(--mint);color:var(--green);border:1.5px solid #b9d4c4;box-shadow:none}
+  .btnDanger{background:#fdecec;color:#9c1f1f;border:1.5px solid #f3c2c2;box-shadow:none}
+  #genBtn{font-size:17px;padding:16px;border-radius:15px}
+  .small{font-size:12.5px;color:var(--mut);line-height:1.6}
+  .count{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:6px}
+  .voices{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:8px}
+  .voice{border:1.5px solid var(--line);background:#fbfdfc;border-radius:12px;padding:10px 9px;cursor:pointer;text-align:left;min-width:0;font-family:inherit;position:relative;transition:all .15s}
+  .voice b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+  .voice span{display:block;font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .voice.on{border-color:var(--green2);background:var(--mint);box-shadow:inset 0 0 0 1px var(--green2)}
+  .voice.on::after{content:"✓";position:absolute;top:5px;right:8px;font-size:12px;font-weight:700;color:var(--green2)}
   .hidden{display:none!important}
-  #progressWrap{height:10px;background:#e3ece6;border-radius:99px;overflow:hidden;margin-top:10px}
-  #progress{height:100%;width:0;background:#159a6c;transition:width .3s}
-  #status{margin-top:9px;font-size:13.5px;line-height:1.55;white-space:pre-wrap}
-  #status.err{color:#9c1f1f}
-  #status.ok{color:#0b6b45}
-  audio{width:100%;margin-top:10px}
-  .hist{border-top:1px solid #e6eee9;padding:9px 0;font-size:13px}
+  #progressWrap{height:10px;background:#e3ece6;border-radius:99px;overflow:hidden;margin-top:11px}
+  #progress{height:100%;width:0;background:linear-gradient(90deg,var(--green2),#1db87f);transition:width .3s}
+  #status{margin-top:10px;font-size:13.5px;line-height:1.6;white-space:pre-wrap}
+  #status.err{color:#9c1f1f;background:#fdf0f0;border:1px solid #f3c2c2;border-radius:11px;padding:10px 12px}
+  #status.ok{color:#0b6b45;background:#ecf7f0;border:1px solid #bfe3cf;border-radius:11px;padding:10px 12px}
+  audio{width:100%;margin-top:11px}
+  .hist{border-top:1px solid #e6eee9;padding:10px 0;font-size:13px}
   .hist b{font-size:13.5px}
-  a{color:#0b6b45}
-  input[type=range]{width:100%}
+  a{color:#0b6b45;font-weight:600}
+  input[type=range]{width:100%;accent-color:var(--green2)}
   .keyrow{display:flex;gap:8px}
   .keyrow input{flex:1}
-  .keyrow button{flex:0 0 auto;width:auto;padding:0 14px}
+  .keyrow button{flex:0 0 auto;width:auto;padding:0 16px}
+  #keyStatus{margin-top:10px;font-weight:600}
+  footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 0 2px}
+  footer b{color:var(--green)}
 </style>
 </head>
 <body>
@@ -204,6 +214,7 @@
   </section>
 
   <p class="small" style="text-align:center">ফোনে app-এর মতো রাখতে: browser-এর ⋮ menu → “Add to Home screen”</p>
+  <footer>🎙️ <b>কণ্ঠ স্টুডিও AI</b> — PicTee-র তৈরি • যার যার নিজের API key, নিজের voice</footer>
 </main>
 
 <script>
