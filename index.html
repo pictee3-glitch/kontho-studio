@@ -19,7 +19,7 @@
   main{max-width:760px;margin:0 auto;padding:14px 12px 40px}
   .card{background:#fff;border:1px solid #dfe8e2;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
   .card h2{margin:0 0 10px;font-size:16px}
-  .tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .tab{border:2px solid #cfddd4;background:#fff;border-radius:12px;padding:10px 4px;font-size:14px;font-weight:700;cursor:pointer;color:#33503f}
   .tab small{display:block;font-weight:400;font-size:11px;margin-top:2px;color:#6b7f73}
   .tab.on{border-color:#116149;background:#e8f4ee;color:#0b3d2e}
@@ -58,7 +58,7 @@
 <body>
 <header>
   <h1>🎙️ কণ্ঠ স্টুডিও AI</h1>
-  <p>Charon • Clone Voice • Cartesia — নিজে নিজে voice বানান, download করুন</p>
+  <p>Charon • Clone • Cartesia • ElevenLabs — নিজে নিজে voice বানান, download করুন</p>
 </header>
 <main>
 
@@ -75,6 +75,7 @@
       <button class="tab on" data-engine="gemini">Gemini<small>Charon সহ ৩০ voice</small></button>
       <button class="tab" data-engine="fish">Clone<small>Fish Audio</small></button>
       <button class="tab" data-engine="cartesia">Cartesia<small>Kian / Arindam</small></button>
+      <button class="tab" data-engine="eleven">ElevenLabs<small>Emotion voice 🎭</small></button>
     </div>
 
     <div id="panel-gemini">
@@ -115,6 +116,23 @@
       <label>গতি: <span id="speedVal">0.90</span></label>
       <input type="range" id="cartesiaSpeed" min="0.6" max="1.3" step="0.05" value="0.9">
     </div>
+
+    <div id="panel-eleven" class="hidden">
+      <label>Voice (emotion-সহ বাংলা পড়বে)</label>
+      <div class="voices" id="elevenVoices"></div>
+      <label>Custom Voice ID (ঐচ্ছিক)</label>
+      <input type="text" id="elevenCustom" placeholder="নিজের clone/library voice-এর ID বসান">
+      <label>Model</label>
+      <select id="elevenModel">
+        <option value="eleven_v3" selected>Eleven v3 — emotion + বাংলা (সেরা)</option>
+        <option value="eleven_multilingual_v2">Multilingual v2 — বাংলা নেই, English-এর জন্য</option>
+      </select>
+      <label>Emotion tag — লেখার মধ্যে বসাতে চাপ দিন</label>
+      <div class="voices" id="emotionTags"></div>
+      <p class="small">উদাহরণ: <b>[sad] বাবা আর ফিরে এলো না... [sighs] সবাই অপেক্ষা করেই রইল।</b> Tag মুখে বলবে না, ওই ভাবেই বলবে। Free plan-এ মাসে ১০,০০০ অক্ষর, বাণিজ্যিক ব্যবহারের অনুমতি নেই।</p>
+      <label>স্থিরতা (stability): <span id="stabVal">0.5</span> — কম হলে emotion বেশি</label>
+      <input type="range" id="elevenStability" min="0" max="1" step="0.1" value="0.5">
+    </div>
   </section>
 
   <section class="card">
@@ -153,6 +171,9 @@
     <label>Cartesia API Key — <a href="https://play.cartesia.ai/keys" target="_blank" rel="noopener">key নিন</a></label>
     <div class="keyrow"><input type="password" id="key-cartesia" placeholder="Cartesia key বসান" autocomplete="off"><button class="btn btn2" data-show="key-cartesia">দেখুন</button></div>
 
+    <label>ElevenLabs API Key — <a href="https://elevenlabs.io/app/developers/api-keys" target="_blank" rel="noopener">key নিন</a></label>
+    <div class="keyrow"><input type="password" id="key-eleven" placeholder="ElevenLabs key বসান" autocomplete="off"><button class="btn btn2" data-show="key-eleven">দেখুন</button></div>
+
     <div class="row" style="margin-top:12px">
       <button class="btn" id="saveKeys">💾 Key save করুন</button>
       <button class="btn btnDanger" id="wipeKeys">সব key মুছুন</button>
@@ -169,7 +190,8 @@
     <p class="small">
       ১) <b>Gemini (সবচেয়ে সহজ, free):</b> <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> → Google account দিয়ে login → “Create API key” → key copy করে উপরে বসান।<br>
       ২) <b>Fish Clone:</b> <a href="https://fish.audio/app/api-keys" target="_blank" rel="noopener">fish.audio/app/api-keys</a> → account খুলে API key বানান।<br>
-      ৩) <b>Cartesia:</b> <a href="https://play.cartesia.ai/keys" target="_blank" rel="noopener">play.cartesia.ai/keys</a> → account খুলে key বানান।<br>
+      ৩) <b>ElevenLabs (emotion):</b> <a href="https://elevenlabs.io/app/developers/api-keys" target="_blank" rel="noopener">elevenlabs.io</a> → account খুলে API key বানান। Free মাসে ১০,০০০ অক্ষর।<br>
+      ৪) <b>Cartesia:</b> <a href="https://play.cartesia.ai/keys" target="_blank" rel="noopener">play.cartesia.ai/keys</a> → account খুলে key বানান।<br>
       শুধু Gemini key দিয়েই Charon সহ ৩০টা voice চলবে — বাকি দুটো না থাকলেও সমস্যা নেই।
     </p>
   </section>
@@ -201,6 +223,18 @@ const CARTESIA_VOICES = [
 let engine = "gemini";
 let geminiVoice = "Charon";
 let cartesiaVoice = CARTESIA_VOICES[0][2];
+const ELEVEN_VOICES = [
+  ["Adam","গভীর পুরুষ voice","pNInz6obpgDQGcFmaJgB"],
+  ["Brian","পুরুষ narrator","nPczCjzI2devNBz1zQrb"],
+  ["Antoni","উষ্ণ পুরুষ voice","ErXwobaYiN019PkySvjV"],
+  ["Josh","গভীর পুরুষ voice","TxGEqnHWrfWFTfGW9XjX"],
+  ["Rachel","শান্ত মহিলা voice","21m00Tcm4TlvDq8ikWAM"],
+  ["Bella","নরম মহিলা voice","EXAVITQu4vr4xnSDxMaL"],
+  ["Alice","মহিলা voice","Xb7hH8MSUJpSbSDYk0k2"],
+  ["Charlotte","উষ্ণ মহিলা voice","XB0fDUnXU5powFXDhCwa"]
+];
+let elevenVoice = ELEVEN_VOICES[0][2];
+let elevenVoiceName = ELEVEN_VOICES[0][0];
 let lastAudio = null;   // {blob, ext, text, voiceLabel}
 let sessionItems = [];
 
@@ -239,17 +273,38 @@ function buildCartesiaVoices(){
   });
 }
 buildGeminiVoices(); buildCartesiaVoices();
+(function buildEleven(){
+  const box = $("elevenVoices");
+  ELEVEN_VOICES.forEach(([n,sub,id]) => {
+    box.appendChild(voiceBtn(n, sub, id === elevenVoice, btn => {
+      elevenVoice = id; elevenVoiceName = n; $("elevenCustom").value = "";
+      box.querySelectorAll(".voice").forEach(v => v.classList.remove("on"));
+      btn.classList.add("on");
+    }));
+  });
+  const tags = [["[sad]","দুঃখ"],["[excited]","উত্তেজনা"],["[whispers]","ফিসফিস"],["[angry]","রাগ"],["[laughs]","হাসি"],["[sighs]","দীর্ঘশ্বাস"],["[nervous]","ভয়/নার্ভাস"],["[shouts]","চিৎকার"]];
+  const tbox = $("emotionTags");
+  tags.forEach(([tag,sub]) => {
+    tbox.appendChild(voiceBtn(tag, sub, false, () => {
+      const t = $("text");
+      const pos = t.selectionStart || t.value.length;
+      t.value = t.value.slice(0,pos) + tag + " " + t.value.slice(pos);
+      updateCount(); t.focus();
+    }));
+  });
+  $("elevenStability").oninput = e => $("stabVal").textContent = Number(e.target.value).toFixed(1);
+})();
 
 /* ---------- tabs ---------- */
 document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
   engine = t.dataset.engine;
   document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === t));
-  ["gemini","fish","cartesia"].forEach(e => $("panel-"+e).classList.toggle("hidden", e !== engine));
+  ["gemini","fish","cartesia","eleven"].forEach(e => $("panel-"+e).classList.toggle("hidden", e !== engine));
   updateCount();
 });
 
 /* ---------- keys (this phone only) ---------- */
-const KEY_IDS = {gemini:"key-gemini", fish:"key-fish", cartesia:"key-cartesia"};
+const KEY_IDS = {gemini:"key-gemini", fish:"key-fish", cartesia:"key-cartesia", eleven:"key-eleven"};
 function loadKeys(){
   let saved = 0;
   for (const e in KEY_IDS){
@@ -404,6 +459,22 @@ async function cartesiaChunk(key, text){
   return new Blob([await res.arrayBuffer()], {type:"audio/mpeg"});
 }
 
+async function elevenChunk(key, text){
+  const voiceId = $("elevenCustom").value.trim() || elevenVoice;
+  const res = await fetch("https://api.elevenlabs.io/v1/text-to-speech/" + encodeURIComponent(voiceId) + "?output_format=mp3_44100_128", {
+    method: "POST",
+    headers: {"Content-Type":"application/json", "xi-api-key": key},
+    body: JSON.stringify({
+      text: text,
+      model_id: $("elevenModel").value,
+      language_code: "bn",
+      voice_settings: {stability: Number($("elevenStability").value), similarity_boost: 0.75}
+    })
+  });
+  if (!res.ok) throw new Error(errText(res.status, await res.text()));
+  return new Blob([await res.arrayBuffer()], {type:"audio/mpeg"});
+}
+
 /* ---------- generate ---------- */
 $("genBtn").onclick = async () => {
   const text = $("text").value.trim();
@@ -435,12 +506,12 @@ $("genBtn").onclick = async () => {
     } else {
       const blobs = [];
       for (let i=0;i<chunks.length;i++){
-        blobs.push(engine === "fish" ? await fishChunk(key, chunks[i]) : await cartesiaChunk(key, chunks[i]));
+        blobs.push(engine === "fish" ? await fishChunk(key, chunks[i]) : engine === "eleven" ? await elevenChunk(key, chunks[i]) : await cartesiaChunk(key, chunks[i]));
         setProgress(i+1, chunks.length);
         setStatus(bn(i+1) + " / " + bn(chunks.length) + " ভাগ শেষ…", "");
       }
       blob = new Blob(blobs, {type:"audio/mpeg"}); ext = "mp3";
-      voiceLabel = engine === "fish" ? "Clone Voice" : "Cartesia";
+      voiceLabel = engine === "fish" ? "Clone Voice" : engine === "eleven" ? ("ElevenLabs " + elevenVoiceName) : "Cartesia";
     }
     lastAudio = {blob, ext, text, voiceLabel};
     const url = URL.createObjectURL(blob);
