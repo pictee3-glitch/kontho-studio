@@ -87,17 +87,17 @@
     <div id="panel-fish" class="hidden">
       <label>Clone voice</label>
       <div class="voices">
-        <button class="voice on" id="fishCloneBtn"><b>Clone Voice 1</b><span>আপনার তৈরি clone</span></button>
+        <button class="voice on" id="fishCloneBtn"><b>আমার Clone Voice</b><span>নিজের ID বসান</span></button>
       </div>
       <label>Clone Voice ID (reference_id)</label>
-      <input type="text" id="fishRef" value="78f96a893dec454b8645b8bc9d8bbd4e">
+      <input type="text" id="fishRef" placeholder="আপনার clone voice-এর ID বসান">
       <label>Model</label>
       <select id="fishModel">
         <option value="s3-pro-free" selected>s3-pro-free (free, ৩১ ডিসেম্বর পর্যন্ত)</option>
         <option value="s2.1-pro-free">s2.1-pro-free (free)</option>
         <option value="s3-pro">s3-pro (paid credit লাগবে)</option>
       </select>
-      <p class="small">অন্য clone বানালে তার ID এখানে বসালেই হবে।</p>
+      <p class="small">Clone বানাতে: <a href="https://fish.audio" target="_blank" rel="noopener">fish.audio</a>-তে গিয়ে নিজের গলার ১০–৩০ সেকেন্ডের audio দিয়ে voice clone বানান, তারপর সেই voice-এর ID এখানে বসান। ID একবার বসালে এই ফোনে save থাকবে।</p>
     </div>
 
     <div id="panel-cartesia" class="hidden">
@@ -151,6 +151,20 @@
       <button class="btn btnDanger" id="wipeKeys">সব key মুছুন</button>
     </div>
     <div id="keyStatus" class="small" style="margin-top:8px"></div>
+  </section>
+
+
+  <section class="card">
+    <h2>📤 সবাইকে দিন — যার যার নিজের API</h2>
+    <p class="small">এই app-এর link যাকে দেবেন, সে নিজের ফোনে নিজের API key বসিয়ে নিজের মতো voice বানাতে পারবে। কারো key অন্য কেউ দেখতে পাবে না — key থাকে শুধু যার ফোন, তার ফোনেই।</p>
+    <button class="btn" id="shareBtn">📤 Link share করুন</button>
+    <label style="margin-top:14px">Free API key কোথায় পাবেন?</label>
+    <p class="small">
+      ১) <b>Gemini (সবচেয়ে সহজ, free):</b> <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> → Google account দিয়ে login → “Create API key” → key copy করে উপরে বসান।<br>
+      ২) <b>Fish Clone:</b> <a href="https://fish.audio/app/api-keys" target="_blank" rel="noopener">fish.audio/app/api-keys</a> → account খুলে API key বানান।<br>
+      ৩) <b>Cartesia:</b> <a href="https://play.cartesia.ai/keys" target="_blank" rel="noopener">play.cartesia.ai/keys</a> → account খুলে key বানান।<br>
+      শুধু Gemini key দিয়েই Charon সহ ৩০টা voice চলবে — বাকি দুটো না থাকলেও সমস্যা নেই।
+    </p>
   </section>
 
   <section class="card">
@@ -392,6 +406,10 @@ $("genBtn").onclick = async () => {
     $(KEY_IDS[engine]).focus();
     return;
   }
+  if (engine === "fish" && !$("fishRef").value.trim()){
+    setStatus("Clone voice-এর ID বসানো হয়নি। Clone অংশে নিজের voice ID বসান।", "err");
+    $("fishRef").focus(); return;
+  }
   const chunks = chunkText(text, maxChunk());
   const btn = $("genBtn"); btn.disabled = true; btn.textContent = "⏳ তৈরি হচ্ছে…";
   setStatus("মোট " + bn(chunks.length) + " ভাগে voice তৈরি হচ্ছে…", "");
@@ -504,6 +522,19 @@ function renderHistory(){
     box.appendChild(div);
   });
 }
+
+/* ---------- public sharing: own clone id + share link ---------- */
+$("fishRef").value = localStorage.getItem("kontho-fish-ref") || "";
+$("fishRef").addEventListener("change", () => localStorage.setItem("kontho-fish-ref", $("fishRef").value.trim()));
+$("shareBtn").onclick = async () => {
+  const url = location.href.split("#")[0];
+  const data = {title:"কণ্ঠ স্টুডিও AI", text:"কণ্ঠ স্টুডিও AI — নিজের API key বসিয়ে Charon, Clone ও Cartesia voice বানান:", url};
+  try { if (navigator.share) { await navigator.share(data); return; } throw 0; }
+  catch(e){
+    try { await navigator.clipboard.writeText(url); setStatus("✅ Link copy হয়েছে — যাকে খুশি পাঠান।", "ok"); }
+    catch(_){ setStatus("Link: " + url, ""); }
+  }
+};
 renderHistory();
 </script>
 </body>
