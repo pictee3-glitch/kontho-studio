@@ -176,6 +176,7 @@
 
     <div class="row" style="margin-top:12px">
       <button class="btn" id="saveKeys">💾 Key save করুন</button>
+      <button class="btn btn2" id="editKeys">✏️ Key বদলান</button>
       <button class="btn btn2" id="testKeys">🔍 Key পরীক্ষা করুন</button>
       <button class="btn btnDanger" id="wipeKeys">সব key মুছুন</button>
     </div>
@@ -349,18 +350,26 @@ function saveAllKeys(showMsg){
     : "⚠️ Save হয়নি — Chrome দিয়ে খুলে চেষ্টা করুন।", ok && saved ? "ok" : "err");
   return ok;
 }
-$("saveKeys").onclick = () => saveAllKeys(true);
-// auto-save as soon as a key is typed/pasted — no button needed
-let saveTimer = null;
-[...Object.values(KEY_IDS), "fishRef"].forEach(id => {
-  $(id).addEventListener("input", () => {
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => saveAllKeys(false), 400);
+function lockKeys(locked){
+  [...Object.values(KEY_IDS), "fishRef"].forEach(id => {
+    const el = $(id);
+    el.readOnly = locked;
+    el.style.background = locked ? "#eef4ef" : "";
+    el.style.color = locked ? "#5a6b5f" : "";
   });
-});
+  $("saveKeys").classList.toggle("hidden", locked);
+  $("editKeys").classList.toggle("hidden", !locked);
+}
+$("saveKeys").onclick = () => { if (saveAllKeys(true)) lockKeys(true); };
+$("editKeys").onclick = () => {
+  lockKeys(false);
+  $("keyStatus").textContent = "Key বদলে আবার 💾 Key save করুন চাপ দিন।";
+  $(KEY_IDS.gemini).focus();
+};
 $("wipeKeys").onclick = () => {
   for (const e in KEY_IDS) localStorage.removeItem("kontho-key-"+e);
   loadKeys();
+  lockKeys(false);
   setStatus("সব key মুছে ফেলা হয়েছে।", "");
 };
 $("testKeys").onclick = async () => {
@@ -394,6 +403,7 @@ function getKey(e){
   return v.trim();
 }
 loadKeys();
+if (Object.keys(KEY_IDS).some(e => localStorage.getItem("kontho-key-"+e))) lockKeys(true); else lockKeys(false);
 
 /* ---------- text helpers ---------- */
 function chunkText(text, max){
