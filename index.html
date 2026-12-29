@@ -169,7 +169,15 @@
   </section>
 
   <section class="card" id="keysCard">
-    <h2>🔑 API Key (একবার বসালেই হবে)</h2>
+    <h2>🔑 API Key</h2>
+    <div id="keysSummary" class="hidden">
+      <p class="small" id="keysSummaryText" style="font-weight:600;color:#0b6b45">✅ Key save আছে — hide করা</p>
+      <div class="row">
+        <button class="btn btn2" id="editKeys2">✏️ Key বদলান</button>
+        <button class="btn btn2" id="testKeys2">🔍 Key পরীক্ষা করুন</button>
+      </div>
+    </div>
+    <div id="keysBody">
     <p class="small">Key শুধু <b>এই ফোনের browser-এই</b> থাকে, কোথাও পাঠানো হয় না — শুধু voice বানানোর সময় সরাসরি ওই company-র কাছে যায়। App-এর ভেতরে key বসানো নিরাপদ নয়, তাই এখানে একবার বসিয়ে রাখুন। কাউকে এই app key-সহ পাঠাবেন না।</p>
 
     <label>Gemini API Key — <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">key নিন</a></label>
@@ -191,6 +199,7 @@
       <button class="btn btnDanger" id="wipeKeys">সব key মুছুন</button>
     </div>
     <div id="keyStatus" class="small" style="margin-top:8px"></div>
+    </div>
   </section>
 
 
@@ -370,6 +379,8 @@ function lockKeys(locked){
   });
   $("saveKeys").classList.toggle("hidden", locked);
   $("editKeys").classList.toggle("hidden", !locked);
+  $("keysBody").classList.toggle("hidden", locked);
+  $("keysSummary").classList.toggle("hidden", !locked);
   document.querySelectorAll("[data-show]").forEach(b => {
     b.classList.toggle("hidden", locked);
     if (locked){ $(b.dataset.show).type = "password"; b.textContent = "দেখুন"; }
@@ -381,6 +392,8 @@ $("editKeys").onclick = () => {
   $("keyStatus").textContent = "Key বদলে আবার 💾 Key save করুন চাপ দিন।";
   $(KEY_IDS.gemini).focus();
 };
+$("editKeys2").onclick = () => $("editKeys").click();
+$("testKeys2").onclick = () => $("testKeys").click();
 $("wipeKeys").onclick = () => {
   for (const e in KEY_IDS) localStorage.removeItem("kontho-key-"+e);
   loadKeys();
@@ -406,6 +419,7 @@ $("testKeys").onclick = async () => {
     } catch(err){ lines.push(names[e] + ": ❌ যোগাযোগ হয়নি"); }
   }
   $("keyStatus").textContent = lines.join(" • ");
+  $("keysSummaryText").textContent = lines.join(" • ");
   setStatus(lines.join("\n"), "");
 };
 document.querySelectorAll("[data-show]").forEach(b => b.onclick = () => {
