@@ -170,36 +170,54 @@
 
   <section class="card" id="keysCard">
     <h2>🔑 API Key</h2>
-    <div id="keysSummary" class="hidden">
-      <p class="small" id="keysSummaryText" style="font-weight:600;color:#0b6b45">✅ Key save আছে — hide করা</p>
-      <div class="row">
-        <button class="btn btn2" id="editKeys2">✏️ Key বদলান</button>
-        <button class="btn btn2" id="testKeys2">🔍 Key পরীক্ষা করুন</button>
+    <p class="small">প্রথমে সবগুলোই দেখাবে। যেটার key বসিয়ে <b>Save</b> চাপ দেবেন, শুধু সেটাই hide হয়ে যাবে — বাকিগুলো পরে বসাতে পারবেন। Key থাকে শুধু <b>এই ফোনেই</b>।</p>
+
+    <div id="keyblock-gemini">
+      <label>Gemini API Key — <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">key নিন</a></label>
+      <div class="keyrow"><input type="password" id="key-gemini" placeholder="Gemini key বসান" autocomplete="off"><button class="btn btn2" data-show="key-gemini">দেখুন</button><button class="btn" data-savekey="gemini" style="width:auto;padding:0 16px">💾 Save</button></div>
+    </div>
+    <div id="keydone-gemini" class="hidden" style="margin-top:12px">
+      <div class="row" style="align-items:center">
+        <p class="small" style="font-weight:700;color:#0b6b45;margin:0">✅ Gemini key save আছে — hide করা</p>
+        <button class="btn btn2" data-editkey="gemini" style="flex:0 0 auto;min-width:0;padding:9px 14px">✏️ বদলান</button>
       </div>
     </div>
-    <div id="keysBody">
-    <p class="small">Key শুধু <b>এই ফোনের browser-এই</b> থাকে, কোথাও পাঠানো হয় না — শুধু voice বানানোর সময় সরাসরি ওই company-র কাছে যায়। App-এর ভেতরে key বসানো নিরাপদ নয়, তাই এখানে একবার বসিয়ে রাখুন। কাউকে এই app key-সহ পাঠাবেন না।</p>
+    <div id="keyblock-fish">
+      <label>Fish Audio API Key — <a href="https://fish.audio/app/api-keys" target="_blank" rel="noopener">key নিন</a></label>
+      <div class="keyrow"><input type="password" id="key-fish" placeholder="Fish Audio key বসান" autocomplete="off"><button class="btn btn2" data-show="key-fish">দেখুন</button><button class="btn" data-savekey="fish" style="width:auto;padding:0 16px">💾 Save</button></div>
+    </div>
+    <div id="keydone-fish" class="hidden" style="margin-top:12px">
+      <div class="row" style="align-items:center">
+        <p class="small" style="font-weight:700;color:#0b6b45;margin:0">✅ Fish Audio key save আছে — hide করা</p>
+        <button class="btn btn2" data-editkey="fish" style="flex:0 0 auto;min-width:0;padding:9px 14px">✏️ বদলান</button>
+      </div>
+    </div>
+    <div id="keyblock-cartesia">
+      <label>Cartesia API Key — <a href="https://play.cartesia.ai/keys" target="_blank" rel="noopener">key নিন</a></label>
+      <div class="keyrow"><input type="password" id="key-cartesia" placeholder="Cartesia key বসান" autocomplete="off"><button class="btn btn2" data-show="key-cartesia">দেখুন</button><button class="btn" data-savekey="cartesia" style="width:auto;padding:0 16px">💾 Save</button></div>
+    </div>
+    <div id="keydone-cartesia" class="hidden" style="margin-top:12px">
+      <div class="row" style="align-items:center">
+        <p class="small" style="font-weight:700;color:#0b6b45;margin:0">✅ Cartesia key save আছে — hide করা</p>
+        <button class="btn btn2" data-editkey="cartesia" style="flex:0 0 auto;min-width:0;padding:9px 14px">✏️ বদলান</button>
+      </div>
+    </div>
+    <div id="keyblock-eleven">
+      <label>ElevenLabs API Key — <a href="https://elevenlabs.io/app/developers/api-keys" target="_blank" rel="noopener">key নিন</a></label>
+      <div class="keyrow"><input type="password" id="key-eleven" placeholder="ElevenLabs key বসান" autocomplete="off"><button class="btn btn2" data-show="key-eleven">দেখুন</button><button class="btn" data-savekey="eleven" style="width:auto;padding:0 16px">💾 Save</button></div>
+    </div>
+    <div id="keydone-eleven" class="hidden" style="margin-top:12px">
+      <div class="row" style="align-items:center">
+        <p class="small" style="font-weight:700;color:#0b6b45;margin:0">✅ ElevenLabs key save আছে — hide করা</p>
+        <button class="btn btn2" data-editkey="eleven" style="flex:0 0 auto;min-width:0;padding:9px 14px">✏️ বদলান</button>
+      </div>
+    </div>
 
-    <label>Gemini API Key — <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">key নিন</a></label>
-    <div class="keyrow"><input type="password" id="key-gemini" placeholder="Gemini key বসান" autocomplete="off"><button class="btn btn2" data-show="key-gemini">দেখুন</button></div>
-
-    <label>Fish Audio API Key — <a href="https://fish.audio/app/api-keys" target="_blank" rel="noopener">key নিন</a></label>
-    <div class="keyrow"><input type="password" id="key-fish" placeholder="Fish Audio key বসান" autocomplete="off"><button class="btn btn2" data-show="key-fish">দেখুন</button></div>
-
-    <label>Cartesia API Key — <a href="https://play.cartesia.ai/keys" target="_blank" rel="noopener">key নিন</a></label>
-    <div class="keyrow"><input type="password" id="key-cartesia" placeholder="Cartesia key বসান" autocomplete="off"><button class="btn btn2" data-show="key-cartesia">দেখুন</button></div>
-
-    <label>ElevenLabs API Key — <a href="https://elevenlabs.io/app/developers/api-keys" target="_blank" rel="noopener">key নিন</a></label>
-    <div class="keyrow"><input type="password" id="key-eleven" placeholder="ElevenLabs key বসান" autocomplete="off"><button class="btn btn2" data-show="key-eleven">দেখুন</button></div>
-
-    <div class="row" style="margin-top:12px">
-      <button class="btn" id="saveKeys">💾 Key save করুন</button>
-      <button class="btn btn2" id="editKeys">✏️ Key বদলান</button>
+    <div class="row" style="margin-top:14px">
       <button class="btn btn2" id="testKeys">🔍 Key পরীক্ষা করুন</button>
       <button class="btn btnDanger" id="wipeKeys">সব key মুছুন</button>
     </div>
     <div id="keyStatus" class="small" style="margin-top:8px"></div>
-    </div>
   </section>
 
 
@@ -370,34 +388,36 @@ function saveAllKeys(showMsg){
     : "⚠️ Save হয়নি — Chrome দিয়ে খুলে চেষ্টা করুন।", ok && saved ? "ok" : "err");
   return ok;
 }
-function lockKeys(locked){
-  [...Object.values(KEY_IDS), "fishRef"].forEach(id => {
-    const el = $(id);
-    el.readOnly = locked;
-    el.style.background = locked ? "#eef4ef" : "";
-    el.style.color = locked ? "#5a6b5f" : "";
-  });
-  $("saveKeys").classList.toggle("hidden", locked);
-  $("editKeys").classList.toggle("hidden", !locked);
-  $("keysBody").classList.toggle("hidden", locked);
-  $("keysSummary").classList.toggle("hidden", !locked);
-  document.querySelectorAll("[data-show]").forEach(b => {
-    b.classList.toggle("hidden", locked);
-    if (locked){ $(b.dataset.show).type = "password"; b.textContent = "দেখুন"; }
-  });
+function renderKeys(){
+  let saved = 0;
+  for (const e in KEY_IDS){
+    const has = !!localStorage.getItem("kontho-key-"+e);
+    if (has) saved++;
+    $("keyblock-"+e).classList.toggle("hidden", has);
+    $("keydone-"+e).classList.toggle("hidden", !has);
+  }
+  $("firstBanner").classList.toggle("hidden", saved > 0);
+  $("keyStatus").textContent = saved ? ("✅ " + bn(saved) + "টা key save আছে।") : "এখনো কোনো key save হয়নি।";
 }
-$("saveKeys").onclick = () => { if (saveAllKeys(true)) lockKeys(true); };
-$("editKeys").onclick = () => {
-  lockKeys(false);
-  $("keyStatus").textContent = "Key বদলে আবার 💾 Key save করুন চাপ দিন।";
-  $(KEY_IDS.gemini).focus();
-};
-$("editKeys2").onclick = () => $("editKeys").click();
-$("testKeys2").onclick = () => $("testKeys").click();
+document.querySelectorAll("[data-savekey]").forEach(b => b.onclick = () => {
+  const e = b.dataset.savekey;
+  const v = $(KEY_IDS[e]).value.trim().replace(/\s+/g, "");
+  if (!v){ setStatus("আগে key বসান, তারপর Save চাপ দিন।", "err"); $(KEY_IDS[e]).focus(); return; }
+  try { localStorage.setItem("kontho-key-"+e, v); }
+  catch(err){ setStatus("⚠️ Save হয়নি — Chrome দিয়ে খুলে চেষ্টা করুন।", "err"); return; }
+  renderKeys();
+  setStatus("✅ Key save হয়েছে — hide করে দেওয়া হলো।", "ok");
+});
+document.querySelectorAll("[data-editkey]").forEach(b => b.onclick = () => {
+  const e = b.dataset.editkey;
+  $("keyblock-"+e).classList.remove("hidden");
+  $("keydone-"+e).classList.add("hidden");
+  $(KEY_IDS[e]).focus();
+});
 $("wipeKeys").onclick = () => {
   for (const e in KEY_IDS) localStorage.removeItem("kontho-key-"+e);
   loadKeys();
-  lockKeys(false);
+  renderKeys();
   setStatus("সব key মুছে ফেলা হয়েছে।", "");
 };
 $("testKeys").onclick = async () => {
@@ -419,7 +439,7 @@ $("testKeys").onclick = async () => {
     } catch(err){ lines.push(names[e] + ": ❌ যোগাযোগ হয়নি"); }
   }
   $("keyStatus").textContent = lines.join(" • ");
-  $("keysSummaryText").textContent = lines.join(" • ");
+  
   setStatus(lines.join("\n"), "");
 };
 document.querySelectorAll("[data-show]").forEach(b => b.onclick = () => {
@@ -432,7 +452,7 @@ function getKey(e){
   return v.trim();
 }
 loadKeys();
-if (Object.keys(KEY_IDS).some(e => localStorage.getItem("kontho-key-"+e))) lockKeys(true); else lockKeys(false);
+renderKeys();
 
 /* ---------- text helpers ---------- */
 function chunkText(text, max){
