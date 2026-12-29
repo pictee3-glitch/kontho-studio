@@ -325,14 +325,38 @@ function loadKeys(){
   $("firstBanner").classList.toggle("hidden", saved > 0);
   $("keyStatus").textContent = saved ? ("✅ " + bn(saved) + "টা key এই ফোনে save আছে।") : "এখনো কোনো key save হয়নি।";
 }
-$("saveKeys").onclick = () => {
-  for (const e in KEY_IDS){
-    const v = $(KEY_IDS[e]).value.trim();
-    if (v) localStorage.setItem("kontho-key-"+e, v); else localStorage.removeItem("kontho-key-"+e);
-  }
-  loadKeys();
-  setStatus("✅ Key save হয়েছে — এখন থেকে আর বসাতে হবে না।", "ok");
-};
+function saveAllKeys(showMsg){
+  let ok = true, saved = 0;
+  try {
+    for (const e in KEY_IDS){
+      const v = $(KEY_IDS[e]).value.trim();
+      if (v){ localStorage.setItem("kontho-key-"+e, v); saved++; }
+      else localStorage.removeItem("kontho-key-"+e);
+    }
+    localStorage.setItem("kontho-fish-ref", $("fishRef").value.trim());
+    for (const e in KEY_IDS){
+      const v = $(KEY_IDS[e]).value.trim();
+      if (v && localStorage.getItem("kontho-key-"+e) !== v) ok = false;
+    }
+  } catch(err){ ok = false; }
+  $("firstBanner").classList.toggle("hidden", ok && saved > 0);
+  $("keyStatus").textContent = !ok
+    ? "⚠️ এই browser-এ save হচ্ছে না। Link-টা Chrome দিয়ে খুলে key বসান।"
+    : saved ? ("✅ " + bn(saved) + "টা key এই ফোনে save আছে।") : "এখনো কোনো key save হয়নি।";
+  if (showMsg) setStatus(ok && saved ? "✅ Key save হয়েছে — এখন থেকে আর বসাতে হবে না।"
+    : ok ? "আগে key বসান, তারপর save করুন।"
+    : "⚠️ Save হয়নি — Chrome দিয়ে খুলে চেষ্টা করুন।", ok && saved ? "ok" : "err");
+  return ok;
+}
+$("saveKeys").onclick = () => saveAllKeys(true);
+// auto-save as soon as a key is typed/pasted — no button needed
+let saveTimer = null;
+[...Object.values(KEY_IDS), "fishRef"].forEach(id => {
+  $(id).addEventListener("input", () => {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => saveAllKeys(false), 400);
+  });
+});
 $("wipeKeys").onclick = () => {
   for (const e in KEY_IDS) localStorage.removeItem("kontho-key-"+e);
   loadKeys();
