@@ -416,7 +416,7 @@ function chunkText(text, max){
   if (cur) chunks.push(cur);
   return chunks;
 }
-function maxChunk(){ return engine === "gemini" ? 700 : 900; }
+function maxChunk(){ return engine === "gemini" ? 1200 : 2000; }
 function updateCount(){
   const t = $("text").value;
   $("charCount").textContent = bn(t.length) + " অক্ষর";
@@ -531,6 +531,18 @@ async function elevenChunk(key, text){
   return new Blob([await res.arrayBuffer()], {type:"audio/mpeg"});
 }
 
+async function pool(items, limit, fn){
+  const out = new Array(items.length); let next = 0;
+  async function worker(){
+    while (next < items.length){
+      const i = next++;
+      out[i] = await fn(items[i]);
+    }
+  }
+  await Promise.all(Array.from({length: Math.min(limit, items.length)}, worker));
+  return out;
+}
+
 /* ---------- generate ---------- */
 $("genBtn").onclick = async () => {
   const text = $("text").value.trim();
@@ -552,20 +564,22 @@ $("genBtn").onclick = async () => {
   try {
     let blob, ext, voiceLabel;
     if (engine === "gemini"){
-      const parts = []; let rate = 24000;
-      for (let i=0;i<chunks.length;i++){
-        const r = await geminiChunk(key, chunks[i]);
-        parts.push(r.pcm); rate = r.rate; setProgress(i+1, chunks.length);
-        setStatus(bn(i+1) + " / " + bn(chunks.length) + " ভাগ শেষ…", "");
-      }
+      let rate = 24000, doneG = 0;
+      const parts = await pool(chunks, 3, async c => {
+        const r = await geminiChunk(key, c); rate = r.rate;
+        doneG++; setProgress(doneG, chunks.length);
+        setStatus(bn(doneG) + " / " + bn(chunks.length) + " ভাগ শেষ…", "");
+        return r.pcm;
+      });
       blob = wavBlob(parts, rate); ext = "wav"; voiceLabel = "Gemini " + geminiVoice;
     } else {
-      const blobs = [];
-      for (let i=0;i<chunks.length;i++){
-        blobs.push(engine === "fish" ? await fishChunk(key, chunks[i]) : engine === "eleven" ? await elevenChunk(key, chunks[i]) : await cartesiaChunk(key, chunks[i]));
-        setProgress(i+1, chunks.length);
-        setStatus(bn(i+1) + " / " + bn(chunks.length) + " ভাগ শেষ…", "");
-      }
+      let doneO = 0;
+      const blobs = await pool(chunks, 3, async c => {
+        const b = engine === "fish" ? await fishChunk(key, c) : engine === "eleven" ? await elevenChunk(key, c) : await cartesiaChunk(key, c);
+        doneO++; setProgress(doneO, chunks.length);
+        setStatus(bn(doneO) + " / " + bn(chunks.length) + " ভাগ শেষ…", "");
+        return b;
+      });
       blob = new Blob(blobs, {type:"audio/mpeg"}); ext = "mp3";
       voiceLabel = engine === "fish" ? "Clone Voice" : engine === "eleven" ? ("ElevenLabs " + elevenVoiceName) : "Cartesia";
     }
