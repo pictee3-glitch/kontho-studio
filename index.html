@@ -86,6 +86,7 @@
       <button class="tab" data-engine="fish">Clone<small>Fish Audio</small></button>
       <button class="tab" data-engine="cartesia">Cartesia<small>Kian / Arindam</small></button>
       <button class="tab" data-engine="eleven">ElevenLabs<small>Emotion voice 🎭</small></button>
+      <button class="tab" data-engine="free">বাংলা FREE<small>Key লাগবে না 🎁</small></button>
     </div>
 
     <div id="panel-gemini">
@@ -141,6 +142,14 @@
       <p class="small">উদাহরণ: <b>[sad] বাবা আর ফিরে এলো না... [sighs] সবাই অপেক্ষা করেই রইল।</b> Tag মুখে বলবে না, ওই ভাবেই বলবে। Free plan-এ মাসে ১০,০০০ অক্ষর, বাণিজ্যিক ব্যবহারের অনুমতি নেই।</p>
       <label>স্থিরতা (stability): <span id="stabVal">0.5</span> — কম হলে emotion বেশি</label>
       <input type="range" id="elevenStability" min="0" max="1" step="0.1" value="0.5">
+    </div>
+
+    <div id="panel-free" class="hidden">
+      <label>বাংলা voice — সম্পূর্ণ free, কোনো API key লাগবে না</label>
+      <div class="voices">
+        <button class="voice on"><b>Chatterbox বাংলা</b><span>Open-source model</span></button>
+      </div>
+      <p class="small">GitHub/Hugging Face-এর open-source বাংলা model দিয়ে তৈরি। প্রথমবার একটু বেশি সময় লাগতে পারে (model চালু হতে হয়), আর প্রতিদিনের free limit আছে — ছোট লেখায় সবচেয়ে ভালো চলে।</p>
     </div>
   </section>
 
@@ -348,7 +357,7 @@ buildGeminiVoices(); buildCartesiaVoices();
 document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
   engine = t.dataset.engine;
   document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === t));
-  ["gemini","fish","cartesia","eleven"].forEach(e => $("panel-"+e).classList.toggle("hidden", e !== engine));
+  ["gemini","fish","cartesia","eleven","free"].forEach(e => $("panel-"+e).classList.toggle("hidden", e !== engine));
   updateCount();
 });
 
@@ -474,7 +483,7 @@ function chunkText(text, max){
   if (cur) chunks.push(cur);
   return chunks;
 }
-function maxChunk(){ return engine === "gemini" ? 1200 : 2000; }
+function maxChunk(){ return engine === "free" ? 350 : engine === "gemini" ? 1200 : 2000; }
 function updateCount(){
   const t = $("text").value;
   $("charCount").textContent = bn(t.length) + " অক্ষর";
@@ -601,11 +610,28 @@ async function pool(items, limit, fn){
   return out;
 }
 
-/* ---------- generate ---------- */
+async function freeChunk(text){
+  const base = "https://officebuilding709-chatterbox-bangla-zero.hf.space/gradio_api/call/synthesize";
+  const r = await fetch(base, {method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({data:[text, null, 0.3, 0.5, 1.2, 0.5]})});
+  if (!r.ok) throw new Error(errText(r.status, await r.text()));
+  const {event_id} = await r.json();
+  const ev = await fetch(base + "/" + event_id);
+  const txt = await ev.text();
+  const lines = txt.split("\n").filter(l => l.startsWith("data:"));
+  if (!lines.length) throw new Error("Free voice আসেনি — limit শেষ হতে পারে, পরে চেষ্টা করুন।");
+  const data = JSON.parse(lines[lines.length-1].slice(5));
+  const url = data && data[0] && (data[0].url || data[0].path);
+  if (!url) throw new Error("Free voice আসেনি — পরে আবার চেষ্টা করুন।");
+  const a = await fetch(url.startsWith("http") ? url : "https://officebuilding709-chatterbox-bangla-zero.hf.space/file=" + url);
+  if (!a.ok) throw new Error("Audio download হয়নি (" + a.status + ")।");
+  return await a.blob();
+}
+
 $("genBtn").onclick = async () => {
   const text = $("text").value.trim();
   if (!text){ setStatus("আগে লেখা বসান।", "err"); return; }
-  const key = getKey(engine);
+  const key = engine === "free" ? "free" : getKey(engine);
   if (!key){
     setStatus("এই voice-এর API key বসানো হয়নি। নিচে 🔑 অংশে key বসিয়ে save করুন।", "err");
     $(KEY_IDS[engine]).focus();
@@ -632,14 +658,14 @@ $("genBtn").onclick = async () => {
       blob = wavBlob(parts, rate); ext = "wav"; voiceLabel = "Gemini " + geminiVoice;
     } else {
       let doneO = 0;
-      const blobs = await pool(chunks, 3, async c => {
-        const b = engine === "fish" ? await fishChunk(key, c) : engine === "eleven" ? await elevenChunk(key, c) : await cartesiaChunk(key, c);
+      const blobs = await pool(chunks, engine === "free" ? 1 : 3, async c => {
+        const b = engine === "free" ? await freeChunk(c) : engine === "fish" ? await fishChunk(key, c) : engine === "eleven" ? await elevenChunk(key, c) : await cartesiaChunk(key, c);
         doneO++; setProgress(doneO, chunks.length);
         setStatus(bn(doneO) + " / " + bn(chunks.length) + " ভাগ শেষ…", "");
         return b;
       });
-      blob = new Blob(blobs, {type:"audio/mpeg"}); ext = "mp3";
-      voiceLabel = engine === "fish" ? "Clone Voice" : engine === "eleven" ? ("ElevenLabs " + elevenVoiceName) : "Cartesia";
+      blob = new Blob(blobs, {type: engine === "free" ? "audio/wav" : "audio/mpeg"}); ext = engine === "free" ? "wav" : "mp3";
+      voiceLabel = engine === "free" ? "বাংলা FREE" : engine === "fish" ? "Clone Voice" : engine === "eleven" ? ("ElevenLabs " + elevenVoiceName) : "Cartesia";
     }
     lastAudio = {blob, ext, text, voiceLabel};
     const url = URL.createObjectURL(blob);
