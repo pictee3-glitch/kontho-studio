@@ -62,6 +62,13 @@
 </header>
 <main>
 
+
+  <section class="card" id="firstBanner" style="border-color:#f0c36d;background:#fff8ea">
+    <h2>👋 প্রথমবার এসেছেন?</h2>
+    <p class="small">আগে নিজের <b>API key</b> বসাতে হবে — একবারই। শুধু <b>Gemini key</b> (free) বসালেই Charon সহ ৩০টা voice চলবে। Key থাকে শুধু আপনার ফোনেই।</p>
+    <button class="btn" onclick="document.getElementById('keysCard').scrollIntoView({behavior:'smooth'})">🔑 API key বসাতে যান</button>
+  </section>
+
   <section class="card">
     <h2>১) কোন voice?</h2>
     <div class="tabs">
@@ -133,7 +140,7 @@
     <p class="small">SRT-তে ছোট ছোট লাইন থাকবে (প্রতি লাইন ৩০ অক্ষরের মধ্যে), সময় audio-র দৈর্ঘ্য অনুযায়ী ভাগ করা।</p>
   </section>
 
-  <section class="card">
+  <section class="card" id="keysCard">
     <h2>🔑 API Key (একবার বসালেই হবে)</h2>
     <p class="small">Key শুধু <b>এই ফোনের browser-এই</b> থাকে, কোথাও পাঠানো হয় না — শুধু voice বানানোর সময় সরাসরি ওই company-র কাছে যায়। App-এর ভেতরে key বসানো নিরাপদ নয়, তাই এখানে একবার বসিয়ে রাখুন। কাউকে এই app key-সহ পাঠাবেন না।</p>
 
@@ -250,6 +257,7 @@ function loadKeys(){
     $(KEY_IDS[e]).value = v;
     if (v) saved++;
   }
+  $("firstBanner").classList.toggle("hidden", saved > 0);
   $("keyStatus").textContent = saved ? ("✅ " + bn(saved) + "টা key এই ফোনে save আছে।") : "এখনো কোনো key save হয়নি।";
 }
 $("saveKeys").onclick = () => {
