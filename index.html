@@ -200,9 +200,20 @@
     <input type="file" id="mvVideoFile" accept="video/*" style="width:100%;padding:10px;border:1.5px dashed var(--line);border-radius:12px;background:#fbfdfc">
     <label style="margin-top:12px">Video-র style</label>
     <select id="mvStyle">
+      <option value="character">🧑‍🎨 Character style — আপনার cartoon character scene-এ কথা বলবে</option>
       <option value="grey">⬛ Grey Card style — ধূসর background, বড় কালো লেখা, সাদা card, শব্দে শব্দে caption</option>
       <option value="product">🛍️ Product style — হালকা background, phone frame-এ আসল video, orange লেখা</option>
       <option value="motion">🎬 Motion style — cream background, লাল highlight</option>
+    </select>
+    <label style="margin-top:12px">Character বাছুন (Character style-এর জন্য)</label>
+    <select id="mvCharacter">
+      <option value="hero-jacket">আমি — Jacket</option>
+      <option value="hero-polo">আমি — Polo</option>
+      <option value="hero-panjabi">আমি — Panjabi</option>
+      <option value="imam">ইমাম সাহেব</option>
+      <option value="father">বাবা</option>
+      <option value="mother">মা</option>
+      <option value="child">শিশু</option>
     </select>
     <label style="margin-top:12px">কীভাবে দেখাবে?</label>
     <select id="mvLayout">
@@ -949,6 +960,89 @@ function drawScene(t){
   const layout=$("mvLayout").value, vid=$("mvVideo");
 
 
+
+  if($("mvStyle").value==="character"){
+    const grad=ctx.createLinearGradient(0,0,0,sceneH);
+    grad.addColorStop(0,"#fdf6e9"); grad.addColorStop(0.7,"#f3e8cf"); grad.addColorStop(1,"#e8d9b8");
+    ctx.fillStyle=grad; ctx.fillRect(0,0,W,sceneH);
+    ctx.fillStyle="rgba(160,120,60,.10)";
+    for(let x=44;x<W;x+=44)for(let y=44;y<sceneH;y+=44){ctx.beginPath();ctx.arc(x,y,2.2,0,7);ctx.fill();}
+    // headline
+    ctx.fillStyle="#555"; ctx.font=`700 ${portrait?30:27}px "Hind Siliguri",sans-serif`; ctx.textAlign="center";
+    ctx.fillText("দৃশ্য "+(idx+1)+" / "+mvScenes.length,cx,portrait?104:88);
+    const bigH=portrait?60:58, fontH=`800 ${bigH}px "Hind Siliguri",sans-serif`;
+    const headWords=sc.words.slice(0,Math.min(4,sc.words.length));
+    const rowsH=wrapWords(headWords,W*0.88,fontH), lhH=bigH*1.28;
+    let hy=portrait?192:168; ctx.font=fontH;
+    rowsH.forEach((row,ri)=>{
+      const widths=row.map(w=>ctx.measureText(w).width), sp=ctx.measureText(" ").width;
+      let x=cx-(widths.reduce((a,b)=>a+b,0)+sp*(row.length-1))/2;
+      row.forEach((w,wi)=>{
+        const gi=rowsH.slice(0,ri).reduce((a,r)=>a+r.length,0)+wi;
+        ctx.save(); ctx.textAlign="left"; ctx.fillStyle="#241a10";
+        ctx.globalAlpha=ease((local*sc.words.length-gi)*2.5);
+        ctx.fillText(w,x,hy);
+        if(gi===headWords.length-1){ctx.fillStyle="#d42b1e";ctx.fillRect(x,hy+15,widths[wi],7);}
+        ctx.restore(); x+=widths[wi]+sp;
+      });
+      hy+=lhH;
+    });
+    // character (pose/expression rotate per scene), bounce + slide in
+    const combos=[["wave","smile"],["talk","happy"],["point","serious"],["think","thinking"],["talk","surprised"],["dua","emotional"],["stand","sad"],["point","happy"]];
+    const [pose,expr]=combos[idx%combos.length];
+    const im=mvCharImg($("mvCharacter").value+"-"+pose+"-"+expr);
+    const chH=portrait?sceneH*0.52:sceneH*0.66, chW=chH*600/1100;
+    const bounce=Math.abs(Math.sin(local*Math.PI*3))*14;
+    const slide=(1-ease(local*3))*-90;
+    const chX=portrait?W*0.06:W*0.10, chY=sceneH-chH-8-bounce;
+    // ground shadow
+    ctx.fillStyle="rgba(90,60,20,.18)"; ctx.beginPath(); ctx.ellipse(chX+chW/2,sceneH-16,chW*0.42,16,0,0,7); ctx.fill();
+    if(im.complete&&im.naturalWidth) ctx.drawImage(im,chX+slide,chY,chW,chH);
+    // speech card
+    const cardX=portrait?W*0.40:W*0.42, cardW=W-cardX-36, cardH=portrait?360:300;
+    const cardY=Math.min(sceneH-cardH-40,hy+56);
+    const cp=ease(local*3);
+    ctx.save(); ctx.globalAlpha=cp; ctx.shadowColor="rgba(90,60,20,.20)"; ctx.shadowBlur=26; ctx.shadowOffsetY=10;
+    rr(cardX+(1-cp)*60,cardY,cardW,cardH,28); ctx.fillStyle="#fff"; ctx.fill(); ctx.restore();
+    // speech tail
+    ctx.save(); ctx.globalAlpha=cp; ctx.fillStyle="#fff";
+    ctx.beginPath(); ctx.moveTo(cardX+6,cardY+cardH*0.62); ctx.lineTo(cardX-44,cardY+cardH*0.78); ctx.lineTo(cardX+10,cardY+cardH*0.84); ctx.closePath(); ctx.fill(); ctx.restore();
+    const bigC=portrait?46:44, fontC=`800 ${bigC}px "Hind Siliguri",sans-serif`;
+    const rowsC=wrapWords(sc.words,cardW-64,fontC).slice(0,4), lhC=bigC*1.32;
+    let cy2=cardY+66; ctx.font=fontC;
+    rowsC.forEach((row,ri)=>{
+      let x=cardX+34;
+      row.forEach((w,wi)=>{
+        const gi=rowsC.slice(0,ri).reduce((a,r)=>a+r.length,0)+wi;
+        const ww=ctx.measureText(w).width;
+        ctx.save(); ctx.textAlign="left";
+        ctx.globalAlpha=gi<=wordIdx?1:0.22;
+        if(gi===wordIdx){ctx.fillStyle="#d42b1e"; rr(x-9,cy2-bigC*0.92,ww+18,bigC*1.24,11); ctx.fill(); ctx.fillStyle="#fff";}
+        else ctx.fillStyle="#241a10";
+        ctx.fillText(w,x,cy2); ctx.restore(); x+=ww+ctx.measureText(" ").width;
+      });
+      cy2+=lhC;
+    });
+    // caption bar
+    ctx.fillStyle="#111"; ctx.fillRect(0,sceneH,W,capH);
+    const cfont=`700 ${portrait?40:38}px "Hind Siliguri",sans-serif`; ctx.font=cfont;
+    const crows=wrapWords(sc.words,W*0.92,cfont).slice(0,2);
+    let cyy=sceneH+capH/2-(crows.length-1)*27+14;
+    crows.forEach((row,ri)=>{
+      const widths=row.map(w=>ctx.measureText(w).width), sp=ctx.measureText(" ").width;
+      let x=cx-(widths.reduce((a,b)=>a+b,0)+sp*(row.length-1))/2;
+      row.forEach((w,wi)=>{
+        const gi=crows.slice(0,ri).reduce((a,r)=>a+r.length,0)+wi;
+        ctx.save(); ctx.textAlign="left";
+        if(gi===wordIdx){ctx.fillStyle="#d42b1e"; rr(x-8,cyy-40,widths[wi]+16,54,10); ctx.fill(); ctx.fillStyle="#fff";}
+        else ctx.fillStyle=gi<wordIdx?"#ffd9d4":"#fff";
+        ctx.fillText(w,x,cyy); ctx.restore(); x+=widths[wi]+sp;
+      });
+      cyy+=54;
+    });
+    return;
+  }
+
   if($("mvStyle").value==="grey"){
     const grad=ctx.createLinearGradient(0,0,0,sceneH);
     grad.addColorStop(0,"#f4f4f6"); grad.addColorStop(0.55,"#e7e7ea"); grad.addColorStop(1,"#d9d9de");
@@ -1326,6 +1420,9 @@ $("mvExport").onclick=()=>{
 function mvLoadImg(input,setter){ input.onchange=e=>{ const f=e.target.files[0]; if(!f)return; const im=new Image(); im.onload=()=>{ setter(im); drawScene(0.01); }; im.src=URL.createObjectURL(f); }; }
 mvLoadImg($("mvPhoto"),im=>mvPhotoImg=im);
 mvLoadImg($("mvLogo"),im=>mvLogoImg=im);
+const mvCharCache={};
+function mvCharImg(name){ if(!mvCharCache[name]){ const im=new Image(); im.src="characters/"+name+".svg"; im.onload=()=>drawScene(0.01); mvCharCache[name]=im; } return mvCharCache[name]; }
+$("mvCharacter").onchange=()=>drawScene(0.01);
 ["mvProduct","mvPrice","mvOffer","mvOrder"].forEach(id=>$(id).addEventListener("input",()=>drawScene(0.01)));
 
 $("mvVideoFile").onchange=e=>{
