@@ -200,6 +200,7 @@
     <input type="file" id="mvVideoFile" accept="video/*" style="width:100%;padding:10px;border:1.5px dashed var(--line);border-radius:12px;background:#fbfdfc">
     <label style="margin-top:12px">Video-র style</label>
     <select id="mvStyle">
+      <option value="grey">⬛ Grey Card style — ধূসর background, বড় কালো লেখা, সাদা card, শব্দে শব্দে caption</option>
       <option value="product">🛍️ Product style — হালকা background, phone frame-এ আসল video, orange লেখা</option>
       <option value="motion">🎬 Motion style — cream background, লাল highlight</option>
     </select>
@@ -946,6 +947,81 @@ function drawScene(t){
   const cx=W/2;
 
   const layout=$("mvLayout").value, vid=$("mvVideo");
+
+
+  if($("mvStyle").value==="grey"){
+    const grad=ctx.createLinearGradient(0,0,0,sceneH);
+    grad.addColorStop(0,"#f4f4f6"); grad.addColorStop(0.55,"#e7e7ea"); grad.addColorStop(1,"#d9d9de");
+    ctx.fillStyle=grad; ctx.fillRect(0,0,W,sceneH);
+    ctx.fillStyle="rgba(0,0,0,.045)";
+    for(let i=0;i<7;i++){ctx.save();ctx.translate((i*197)%W,(i*311)%sceneH);ctx.rotate(i*0.9);ctx.fillRect(-90,-90,180,180);ctx.restore();}
+    // small step label + big headline
+    ctx.fillStyle="#555"; ctx.font=`700 ${portrait?30:27}px "Hind Siliguri",sans-serif`; ctx.textAlign="center";
+    ctx.fillText("ধাপ "+(idx+1)+" / "+mvScenes.length,cx,portrait?110:92);
+    const bigG=portrait?64:62, fontG=`800 ${bigG}px "Hind Siliguri",sans-serif`;
+    const headWords=sc.words.slice(0,Math.min(4,sc.words.length));
+    const rowsG=wrapWords(headWords,W*0.88,fontG), lhG=bigG*1.28;
+    let hy=portrait?200:176; ctx.font=fontG;
+    rowsG.forEach((row,ri)=>{
+      const widths=row.map(w=>ctx.measureText(w).width), sp=ctx.measureText(" ").width;
+      let x=cx-(widths.reduce((a,b)=>a+b,0)+sp*(row.length-1))/2;
+      row.forEach((w,wi)=>{
+        const gi=rowsG.slice(0,ri).reduce((a,r)=>a+r.length,0)+wi;
+        ctx.save(); ctx.textAlign="left"; ctx.fillStyle="#151515";
+        ctx.globalAlpha=ease((local*sc.words.length-gi)*2.5);
+        ctx.fillText(w,x,hy);
+        if(gi===headWords.length-1){ctx.fillRect(x,hy+16,widths[wi],7);}
+        ctx.restore(); x+=widths[wi]+sp;
+      });
+      hy+=lhG;
+    });
+    // white card center with number + words appearing
+    const cardW=W*0.86, cardH=portrait?330:270, cardX=cx-cardW/2, cardY=Math.min(sceneH-cardH-(portrait?190:150),hy+70);
+    const cp=ease(local*3);
+    ctx.save(); ctx.globalAlpha=cp; ctx.shadowColor="rgba(0,0,0,.16)"; ctx.shadowBlur=30; ctx.shadowOffsetY=12;
+    rr(cardX,cardY+(1-cp)*46,cardW,cardH,30); ctx.fillStyle="#fff"; ctx.fill(); ctx.restore();
+    ctx.save(); ctx.globalAlpha=cp;
+    ctx.fillStyle="#151515"; ctx.beginPath(); ctx.arc(cardX+8,cardY+(1-cp)*46+8,portrait?42:36,0,7); ctx.fill();
+    ctx.fillStyle="#fff"; ctx.font=`800 ${portrait?42:36}px "Hind Siliguri",sans-serif`; ctx.textAlign="center";
+    ctx.fillText(String(idx+1),cardX+8,cardY+(1-cp)*46+8+15);
+    ctx.font=`${portrait?76:64}px sans-serif`; ctx.fillText(sc.icon,cx,cardY+(1-cp)*46+(portrait?118:102));
+    const bigC=portrait?50:46, fontC=`800 ${bigC}px "Hind Siliguri",sans-serif`;
+    const rowsC=wrapWords(sc.words,cardW-90,fontC).slice(0,3), lhC=bigC*1.3;
+    let cy2=cardY+(1-cp)*46+(portrait?205:175); ctx.font=fontC;
+    rowsC.forEach((row,ri)=>{
+      const widths=row.map(w=>ctx.measureText(w).width), sp=ctx.measureText(" ").width;
+      let x=cx-(widths.reduce((a,b)=>a+b,0)+sp*(row.length-1))/2;
+      row.forEach((w,wi)=>{
+        const gi=rowsC.slice(0,ri).reduce((a,r)=>a+r.length,0)+wi;
+        ctx.save(); ctx.textAlign="left";
+        ctx.globalAlpha=gi<=wordIdx?1:0.22;
+        if(gi===wordIdx){ctx.fillStyle="#151515"; rr(x-10,cy2-bigC*0.92,widths[wi]+20,bigC*1.24,12); ctx.fill(); ctx.fillStyle="#fff";}
+        else ctx.fillStyle="#151515";
+        ctx.fillText(w,x,cy2); ctx.restore(); x+=widths[wi]+sp;
+      });
+      cy2+=lhC;
+    });
+    ctx.restore();
+    // light caption zone, word by word, black highlight box
+    ctx.fillStyle="#ececef"; ctx.fillRect(0,sceneH,W,capH);
+    const cfont=`800 ${portrait?42:40}px "Hind Siliguri",sans-serif`; ctx.font=cfont;
+    const crows=wrapWords(sc.words,W*0.92,cfont).slice(0,2);
+    let cyy=sceneH+capH/2-(crows.length-1)*28+15;
+    crows.forEach((row,ri)=>{
+      const widths=row.map(w=>ctx.measureText(w).width), sp=ctx.measureText(" ").width;
+      let x=cx-(widths.reduce((a,b)=>a+b,0)+sp*(row.length-1))/2;
+      row.forEach((w,wi)=>{
+        const gi=crows.slice(0,ri).reduce((a,r)=>a+r.length,0)+wi;
+        ctx.save(); ctx.textAlign="left";
+        ctx.globalAlpha=gi<=wordIdx?1:0.3;
+        if(gi===wordIdx){ctx.fillStyle="#151515"; rr(x-9,cyy-42,widths[wi]+18,58,10); ctx.fill(); ctx.fillStyle="#fff";}
+        else ctx.fillStyle="#151515";
+        ctx.fillText(w,x,cyy); ctx.restore(); x+=widths[wi]+sp;
+      });
+      cyy+=56;
+    });
+    return;
+  }
 
   if($("mvStyle").value==="product"){
     const dark=(idx===0||idx===mvScenes.length-1);
