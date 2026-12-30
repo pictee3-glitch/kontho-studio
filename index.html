@@ -185,6 +185,17 @@
       <button class="btn btn2" id="mv169">▶️ 16:9 (YouTube)</button>
       <button class="btn btn2" id="mv916">📱 9:16 (Reels/Shorts)</button>
     </div>
+    <label style="margin-top:12px">🛍️ প্রোডাক্টের তথ্য (প্রোডাক্ট video-র জন্য)</label>
+    <input type="text" id="mvProduct" placeholder="পণ্যের নাম — যেমন: রাজশাহীর খেজুর গুড়" style="margin-bottom:8px">
+    <div class="row">
+      <input type="text" id="mvPrice" placeholder="দাম — যেমন: ৳৪৫০/কেজি">
+      <input type="text" id="mvOffer" placeholder="অফার — যেমন: হোম ডেলিভারি ফ্রি">
+    </div>
+    <input type="text" id="mvOrder" placeholder="অর্ডারের নম্বর / ইনবক্স — যেমন: 01788-967883" style="margin-top:8px">
+    <label style="margin-top:12px">প্রোডাক্টের ছবি</label>
+    <input type="file" id="mvPhoto" accept="image/*" style="width:100%;padding:10px;border:1.5px dashed var(--line);border-radius:12px;background:#fbfdfc">
+    <label style="margin-top:12px">Logo (Mariam Food / আপনার shop-এর)</label>
+    <input type="file" id="mvLogo" accept="image/*" style="width:100%;padding:10px;border:1.5px dashed var(--line);border-radius:12px;background:#fbfdfc">
     <label style="margin-top:12px">নিজের audio file (voice তৈরি না থাকলে)</label>
     <input type="file" id="mvAudioFile" accept="audio/*" style="width:100%;padding:10px;border:1.5px dashed var(--line);border-radius:12px;background:#fbfdfc">
     <canvas id="mvCanvas" width="1280" height="720" style="width:100%;border-radius:14px;background:#f7f2e7;margin-top:12px;box-shadow:0 4px 18px rgba(0,0,0,.12)"></canvas>
@@ -795,7 +806,7 @@ renderHistory();
 /* ---------- Motion Video ---------- */
 (function(){
 const cv=$("mvCanvas"), ctx=cv.getContext("2d");
-let mvRatio="16:9", mvScenes=[], mvTotal=0, mvRAF=null, mvStart=0, mvPlaying=false, mvRecorder=null, mvChunks=[], mvAudioCtx=null, mvAudioDest=null;
+let mvRatio="16:9", mvScenes=[], mvTotal=0, mvRAF=null, mvStart=0, mvPlaying=false, mvRecorder=null, mvChunks=[], mvAudioCtx=null, mvAudioDest=null, mvPhotoImg=null, mvLogoImg=null;
 const ICONS=[["টাকা","💰"],["সময়","⏰"],["শেখ","📚"],["বই","📖"],["নদী","🌊"],["নৌকা","⛵"],["গুড়","🍯"],["খেজুর","🌴"],["সফল","🏆"],["কাজ","💼"],["মানুষ","👥"],["প্রযুক্তি","💻"],["দ্রুত","⚡"],["মানিয়ে","🔄"],["স্কিল","🎯"],["ভবিষ্যৎ","🔮"],["পরিবর্তন","🔀"],["মন","🧠"],["হৃদয়","❤️"],["আল্লাহ","🤲"],["দোয়া","🤲"],["জীবন","🌱"],["স্বপ্ন","✨"],["লক্ষ্য","🎯"],["বাজার","🛒"],["অর্ডার","📦"],["ডেলিভারি","🚚"],["ভালো","⭐"],["সত্য","💡"],["গল্প","📖"]];
 const FALLBACK=["💡","🎯","⚡","🌱","⭐","🔥"];
 function iconFor(text,i){ for(const [k,v] of ICONS) if(text.includes(k)) return v; return FALLBACK[i%FALLBACK.length]; }
@@ -939,6 +950,58 @@ function drawScene(t){
       y+=lineH;
     });
   }
+
+  // ---- product overlays ----
+  const prod=$("mvProduct").value.trim(), price=$("mvPrice").value.trim(), offer=$("mvOffer").value.trim(), order=$("mvOrder").value.trim();
+  if(mvLogoImg){
+    const ls=portrait?92:78, lx=26, ly=portrait?78:64;
+    ctx.save(); ctx.beginPath(); ctx.arc(lx+ls/2,ly+ls/2,ls/2,0,7); ctx.clip();
+    ctx.drawImage(mvLogoImg,lx,ly,ls,ls); ctx.restore();
+    ctx.strokeStyle="#117a52"; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(lx+ls/2,ly+ls/2,ls/2,0,7); ctx.stroke();
+  }
+  if(price){
+    ctx.save(); ctx.translate(W-(portrait?118:108),portrait?150:132); ctx.rotate(0.18);
+    ctx.fillStyle="#d42b1e"; ctx.beginPath(); ctx.arc(0,0,portrait?86:76,0,7); ctx.fill();
+    ctx.strokeStyle="#fff"; ctx.lineWidth=4; ctx.setLineDash([8,7]); ctx.beginPath(); ctx.arc(0,0,(portrait?86:76)-10,0,7); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle="#fff"; ctx.textAlign="center";
+    const pw=wrapWords(price.split(/\s+/),(portrait?86:76)*1.55,`800 ${portrait?34:30}px "Hind Siliguri",sans-serif`);
+    ctx.font=`800 ${portrait?34:30}px "Hind Siliguri",sans-serif`;
+    pw.slice(0,2).forEach((r,i)=>ctx.fillText(r.join(" "),0,(i-(Math.min(2,pw.length)-1)/2)*38+12));
+    ctx.restore();
+  }
+  if(mvPhotoImg){
+    const pw2=portrait?300:330, ph2=portrait?300:248, px=W-pw2-30, py=sceneH-ph2-28;
+    ctx.save(); ctx.shadowColor="rgba(0,0,0,.28)"; ctx.shadowBlur=22; ctx.shadowOffsetY=8;
+    rr(px,py,pw2,ph2,26); ctx.fillStyle="#fff"; ctx.fill(); ctx.restore();
+    ctx.save(); rr(px+8,py+8,pw2-16,ph2-16,20); ctx.clip();
+    const ir=mvPhotoImg.width/mvPhotoImg.height, br=(pw2-16)/(ph2-16);
+    let dw,dh; if(ir>br){dh=ph2-16;dw=dh*ir;}else{dw=pw2-16;dh=dw/ir;}
+    ctx.drawImage(mvPhotoImg,px+8+(pw2-16-dw)/2,py+8+(ph2-16-dh)/2,dw,dh); ctx.restore();
+  }
+  if(prod&&idx===0){
+    ctx.save(); ctx.globalAlpha=ease(local*3);
+    ctx.font=`800 ${portrait?52:50}px "Hind Siliguri",sans-serif`;
+    const tw=ctx.measureText(prod).width;
+    ctx.fillStyle="#117a52"; rr(cx-tw/2-34,portrait?86:66,tw+68,portrait?88:82,44); ctx.fill();
+    ctx.fillStyle="#fff"; ctx.textAlign="center"; ctx.fillText(prod,cx,(portrait?86:66)+(portrait?60:56));
+    ctx.restore();
+  }
+  if(offer&&idx>0&&idx<mvScenes.length-1){
+    ctx.save(); ctx.font=`800 ${portrait?36:34}px "Hind Siliguri",sans-serif`;
+    const tw=ctx.measureText(offer).width;
+    ctx.fillStyle="#f4b400"; rr(30,sceneH-(portrait?92:84),tw+52,portrait?64:60,32); ctx.fill();
+    ctx.fillStyle="#3a2a00"; ctx.textAlign="left"; ctx.fillText(offer,56,sceneH-(portrait?92:84)+(portrait?44:42));
+    ctx.restore();
+  }
+  if(order&&idx===mvScenes.length-1){
+    const cta="অর্ডার করুন: "+order;
+    ctx.save(); ctx.globalAlpha=ease(local*3);
+    ctx.font=`800 ${portrait?46:44}px "Hind Siliguri",sans-serif`;
+    const tw=ctx.measureText(cta).width, bw=Math.min(W-60,tw+80);
+    ctx.fillStyle="#d42b1e"; rr(cx-bw/2,sceneH-(portrait?150:132),bw,portrait?92:86,46); ctx.fill();
+    ctx.fillStyle="#fff"; ctx.textAlign="center"; ctx.fillText(cta,cx,sceneH-(portrait?150:132)+(portrait?62:58));
+    ctx.restore();
+  }
   // caption bar
   ctx.fillStyle="#111"; ctx.fillRect(0,sceneH,W,capH);
   const cfont=`700 ${portrait?40:38}px "Hind Siliguri",sans-serif`; ctx.font=cfont;
@@ -1032,6 +1095,11 @@ $("mvExport").onclick=()=>{
   $("mvStatus").textContent="🔴 Record হচ্ছে… video শেষ না হওয়া পর্যন্ত এই পেজে থাকুন।";
   mvPlay(true);
 };
+
+function mvLoadImg(input,setter){ input.onchange=e=>{ const f=e.target.files[0]; if(!f)return; const im=new Image(); im.onload=()=>{ setter(im); drawScene(0.01); }; im.src=URL.createObjectURL(f); }; }
+mvLoadImg($("mvPhoto"),im=>mvPhotoImg=im);
+mvLoadImg($("mvLogo"),im=>mvLogoImg=im);
+["mvProduct","mvPrice","mvOffer","mvOrder"].forEach(id=>$(id).addEventListener("input",()=>drawScene(0.01)));
 mvBuild(0); drawScene(0.01);
 })();
 
